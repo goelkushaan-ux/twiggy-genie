@@ -5,17 +5,15 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api import router
 from app.auth import create_token
 from app.db import Base, engine
 from app.models import Restaurant, User
+from app.services.policy import normalise_allergens
 
 Base.metadata.create_all(engine)  # creates only the tables that are missing
 app = FastAPI(title="Twiggy Genie")
-
-ALLERGENS = {"peanut", "dairy", "gluten", "soy", "tree_nut", "egg", "shellfish"}
-ALIASES = {"peanuts": ["peanut"], "nuts": ["peanut", "tree_nut"], "tree_nuts": ["tree_nut"],
-           "milk": ["dairy"], "eggs": ["egg"]}
-
+app.include_router(router)
 
 class Profile(BaseModel):
     diet: Literal["veg", "jain", "eggetarian", "nonveg"]
@@ -26,15 +24,7 @@ class Profile(BaseModel):
     @field_validator("allergens")
     @classmethod
     def normalise(cls, values):
-        result = set()
-        for value in values:
-            key = value.strip().lower().replace(" ", "_")
-            for name in ALIASES.get(key, [key]):
-                # Fail closed: never accept an allergy that we cannot check.
-                if name not in ALLERGENS:
-                    raise ValueError(f"unsupported allergen: {value}")
-                result.add(name)
-        return sorted(result)
+        return normalise_allergens(values)
 
 
 @app.get("/health")
