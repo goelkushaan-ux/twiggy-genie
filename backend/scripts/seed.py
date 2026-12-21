@@ -19,15 +19,16 @@ def seed():
 
     # "begin" = one transaction: everything is saved, or nothing is.
     with Session(engine) as session, session.begin():
-        for model, filename in ((Restaurant, "restaurants.json"), (Dish, "dishes.json")):
-            # One query fetches every row that is already saved.
-            existing = {row.id: row for row in session.scalars(select(model))}
-            for data in load(filename):
-                if data["id"] in existing:
-                    session.merge(model(**data))  # update, no extra query
-                else:
-                    session.add(model(**data))  # insert, sent later in batches
-            session.flush()  # restaurants must be saved before dishes
+        # Load existing rows once, so merge() does not query the database per row.
+        existing_r = session.scalars(select(Restaurant)).all()
+        existing_d = session.scalars(select(Dish)).all()
+
+        # merge() = insert if the ID is new, update if it exists. Safe to run again.
+        for row in load("restaurants.json"):
+            session.merge(Restaurant(**row))
+        session.flush()  # restaurants must exist before dishes point to them
+        for row in load("dishes.json"):
+            session.merge(Dish(**row))
 
     with Session(engine) as session:
         for model in (Restaurant, Dish):

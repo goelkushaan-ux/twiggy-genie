@@ -1,4 +1,6 @@
-from sqlalchemy import JSON, ForeignKey
+from datetime import datetime
+
+from sqlalchemy import JSON, DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -33,3 +35,26 @@ class Dish(Base):
     price: Mapped[int]  # whole rupees, so no rounding errors
     prep_minutes: Mapped[int]
     rating: Mapped[float]
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str | None] = mapped_column(unique=True)  # empty for eval users
+    password_hash: Mapped[str | None]
+    diet: Mapped[str]  # veg, jain, eggetarian or nonveg
+    allergens: Mapped[list[str]] = mapped_column(JSON)
+    city: Mapped[str]
+    lat: Mapped[float]
+    lng: Mapped[float]
+    address: Mapped[str]
+    budget: Mapped[int]
+
+
+class ApiToken(Base):
+    __tablename__ = "api_tokens"
+
+    token_hash: Mapped[str] = mapped_column(primary_key=True)  # never the raw token
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
