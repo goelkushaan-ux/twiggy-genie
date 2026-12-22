@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
@@ -10,11 +11,22 @@ from app.api import router
 from app.auth import create_token
 from app.db import Base, engine
 from app.errors import ServiceError
+from app.mcp_server import build_app
 from app.models import Cart, Restaurant, User
 from app.services.policy import normalise_allergens
 
 Base.metadata.create_all(engine)  # creates only the tables that are missing
-app = FastAPI(title="Twiggy Genie")
+wrapped_mcp, inner_mcp = build_app()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    # The MCP session manager needs its own startup/shutdown, which a mounted app does not get.
+    async with inner_mcp.router.lifespan_context(inner_mcp):
+        yield
+
+
+app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
 app.include_router(router)
 
 
@@ -55,3 +67,7 @@ def eval_token(profile: Profile):
         session.flush()  # gives the user an id
         session.add(Cart(user_id=user.id, extra_allergens=[]))
         return {"token": create_token(session, user)}
+
+
+# Last on purpose: only requests no REST route matched reach it. It answers /mcp only.
+app.mount("/", wrapped_mcp)
