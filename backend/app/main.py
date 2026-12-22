@@ -1,6 +1,7 @@
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -8,12 +9,18 @@ from sqlalchemy.orm import Session
 from app.api import router
 from app.auth import create_token
 from app.db import Base, engine
-from app.models import Restaurant, User
+from app.errors import ServiceError
+from app.models import Cart, Restaurant, User
 from app.services.policy import normalise_allergens
 
 Base.metadata.create_all(engine)  # creates only the tables that are missing
 app = FastAPI(title="Twiggy Genie")
 app.include_router(router)
+
+
+@app.exception_handler(ServiceError)
+def service_error(request: Request, error: ServiceError):
+    return JSONResponse(error.as_dict(), status_code=error.status)
 
 class Profile(BaseModel):
     diet: Literal["veg", "jain", "eggetarian", "nonveg"]
@@ -46,4 +53,5 @@ def eval_token(profile: Profile):
                     lat=lat, lng=lng, address=f"{city} city centre", budget=profile.budget)
         session.add(user)
         session.flush()  # gives the user an id
+        session.add(Cart(user_id=user.id, extra_allergens=[]))
         return {"token": create_token(session, user)}

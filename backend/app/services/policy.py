@@ -27,7 +27,17 @@ def diet_allows(diet: str, dish) -> bool:
     return diet == "nonveg"  # an unknown diet allows nothing
 
 
-def is_safe(dish, user, extra_allergens: list[str] = []) -> bool:
-    """extra_allergens can only add restrictions, never remove the profile's."""
-    blocked = set(user.allergens) | set(extra_allergens)
-    return diet_allows(user.diet, dish) and not blocked & set(dish.allergens)
+def violation(dish, user, extra_allergens=()) -> str | None:
+    """Why this dish must not be served to this user, or None if it is fine.
+
+    extra_allergens can only add restrictions, never remove the profile's."""
+    blocked = (set(user.allergens) | set(extra_allergens)) & set(dish.allergens)
+    if blocked:
+        return f"contains {', '.join(sorted(blocked))}"
+    if not diet_allows(user.diet, dish):
+        return f"is not suitable for a {user.diet} diet"
+    return None
+
+
+def is_safe(dish, user, extra_allergens=()) -> bool:
+    return violation(dish, user, extra_allergens) is None

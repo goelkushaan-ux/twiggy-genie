@@ -58,3 +58,51 @@ class ApiToken(Base):
     token_hash: Mapped[str] = mapped_column(primary_key=True)  # never the raw token
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Cart(Base):
+    __tablename__ = "carts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)  # one cart per user
+    restaurant_id: Mapped[str | None] = mapped_column(ForeignKey("restaurants.id"))
+    version: Mapped[int] = mapped_column(default=0)  # +1 on every change
+    extra_allergens: Mapped[list[str]] = mapped_column(JSON, default=list)
+
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+
+    cart_id: Mapped[int] = mapped_column(ForeignKey("carts.id"), primary_key=True)
+    dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"), primary_key=True)
+    quantity: Mapped[int]
+
+
+class Confirmation(Base):
+    __tablename__ = "confirmations"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    cart_version: Mapped[int]  # the cart as it was when previewed
+    total: Mapped[int]
+    high_value: Mapped[bool]
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    confirmation_id: Mapped[str] = mapped_column(ForeignKey("confirmations.id"), unique=True)
+    restaurant_id: Mapped[str]
+    restaurant_name: Mapped[str]
+    items: Mapped[list[dict]] = mapped_column(JSON)  # frozen copy of what was bought
+    total: Mapped[int]
+    address: Mapped[str]
+    prep_minutes: Mapped[int]
+    eta_minutes: Mapped[int]
+    placed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

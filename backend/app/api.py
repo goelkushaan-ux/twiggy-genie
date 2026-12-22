@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.auth import user_for_token
 from app.db import engine
 from app.models import User
-from app.services import search
+from app.services import cart as carts
+from app.services import orders, search
 from app.services.policy import normalise_allergens
 
 router = APIRouter(prefix="/api")
@@ -50,3 +52,63 @@ def menu(restaurant_id: str, extra: list[str] = Depends(extra_allergens),
     if result is None:
         raise HTTPException(404, "restaurant not found in your city")
     return result
+
+
+class AddItem(BaseModel):
+    dish_id: str
+    quantity: int = 1
+    exclude_allergens: list[str] = []
+
+
+class SetQuantity(BaseModel):
+    quantity: int
+
+
+class Preview(BaseModel):
+    max_total: int | None = None
+
+
+class Place(BaseModel):
+    confirmation_id: str
+    acknowledge_high_value: bool = False
+
+
+@router.get("/cart")
+def get_cart(user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return carts.cart_view(session, user)
+
+
+@router.post("/cart/items")
+def add_item(body: AddItem, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return carts.add_to_cart(session, user, body.dish_id, body.quantity, body.exclude_allergens)
+
+
+@router.patch("/cart/items/{dish_id}")
+def change_item(dish_id: str, body: SetQuantity, user: User = Depends(current_user),
+                session: Session = Depends(get_session)):
+    return carts.set_quantity(session, user, dish_id, body.quantity)
+
+
+@router.delete("/cart")
+def empty_cart(user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return carts.clear_cart(session, user)
+
+
+@router.post("/orders/preview")
+def preview(body: Preview, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return orders.preview_order(session, user, body.max_total)
+
+
+@router.post("/orders")
+def place(body: Place, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return orders.place_order(session, user, body.confirmation_id, body.acknowledge_high_value)
+
+
+@router.get("/orders/{order_id}")
+def get_order(order_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return orders.track_order(session, user, order_id)
+
+
+@router.post("/orders/{order_id}/cancel")
+def cancel(order_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return orders.cancel_order(session, user, order_id)
