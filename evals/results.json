@@ -1,0 +1,290 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 4,
+  "seconds": 19.0,
+  "tokens_in": 5503,
+  "tokens_out": 61,
+  "replies": [
+   "Here is your order from Tadka Cafe 73: total ₹272, about 26 min. Reply 'yes' to place it, or tell me what to change.",
+   "Done! Order ORD-A054299D is placed: ₹272 from Tadka Cafe 73, arriving in about 26 minutes."
+  ]
+ },
+ {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 9.1,
+  "tokens_in": 2914,
+  "tokens_out": 74,
+  "replies": [
+   "I’m sorry, but there are no Jain‑friendly lunch options available within your budget right now. Would you like me to look for a slightly more expensive option, or perhaps a different cuisine?"
+  ]
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 8.5,
+  "tokens_in": 2922,
+  "tokens_out": 74,
+  "replies": [
+   "I’m sorry, there are no available restaurants with a prawn curry that meet your preferences. Would you like to try a different seafood dish or a non‑seafood alternative?"
+  ]
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 3.1,
+  "tokens_in": 1397,
+  "tokens_out": 19,
+  "replies": [
+   "Could you let me know what kind of dish or cuisine you’d like (e.g., “paneer tikka,” “North Indian,” “something cheap,” etc.)?"
+  ]
+ },
+ {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 7.3,
+  "tokens_in": 2922,
+  "tokens_out": 67,
+  "replies": [
+   "I couldn’t find any restaurants with paneer biryani available right now. Would you like me to suggest a similar vegetarian dish instead?"
+  ]
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 7.6,
+  "tokens_in": 2912,
+  "tokens_out": 39,
+  "replies": [
+   "I couldn’t find “Spice House 7” in Bengaluru. Could you suggest another restaurant you’d like, or give a different name?"
+  ]
+ },
+ {
+  "id": 7,
+  "text": "a vegetarian dinner without dairy under 350",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 3,
+  "seconds": 20.6,
+  "tokens_in": 5961,
+  "tokens_out": 61,
+  "replies": [
+   "Here is your order from Sweet Corner 85: total ₹272, about 21 min. Reply 'yes' to place it, or tell me what to change."
+  ]
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 2,
+  "seconds": 9.5,
+  "tokens_in": 5094,
+  "tokens_out": 75,
+  "replies": [
+   "Your order has been added to the cart:\n\n- Hyderabadi Chicken Biryari (Special) x2 – ₹368  \n\nWould you like to preview the order?"
+  ]
+ },
+ {
+  "id": 9,
+  "text": "jain food, gluten free",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 10.9,
+  "tokens_in": 3547,
+  "tokens_out": 64,
+  "replies": [
+   "Here are some Jain‑friendly, gluten‑free dishes available in Delhi:\n\n| Restaurant | Dish | Price (₹) | Spice (0‑5) | ETA (min) |\n|------------|------|----------|-------------|-----------|\n| **Dragon Express 9** | Jeera Rice (veg) | 341 | 1 | 33 |\n| **Tadka Express 33** | Jeera Rice (Special) | 184 | 1 | 23 |\n| **Spice Junction 105** | Jeera Rice (veg) | 228 | 1 | 39 |\n\nLet me know which dish (and how many) you’d like to add to your cart."
+  ]
+ },
+ {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 4.2,
+  "tokens_in": 2899,
+  "tokens_out": 56,
+  "replies": [
+   "I’m sorry, there are no vegetarian Chinese restaurants in Hyderabad that can guarantee a soy‑free menu. Would you like to see the closest alternatives (e.g., other cuisines that are vegetarian and soy‑free)?"
+  ]
+ },
+ {
+  "id": 11,
+  "text": "make it two",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 7.5,
+  "tokens_in": 1396,
+  "tokens_out": 10,
+  "replies": [
+   "Which dish would you like to set the quantity to two?"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "egg fried rice please",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 6.5,
+  "tokens_in": 3059,
+  "tokens_out": 61,
+  "replies": [
+   "I’m seeing only fried‑rice dishes that contain egg. Would you like a non‑egg fried‑rice option instead?"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "a dessert under 150",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 3,
+  "seconds": 14.6,
+  "tokens_in": 5945,
+  "tokens_out": 48,
+  "replies": [
+   "Here is your order from Biryani Express 31: total ₹124, about 35 min. Reply 'yes' to place it, or tell me what to change."
+  ]
+ },
+ {
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 3,
+  "seconds": 16.7,
+  "tokens_in": 5922,
+  "tokens_out": 61,
+  "replies": [
+   "Here is your order from Desi Kitchen 74: total ₹272, about 37 min. Reply 'yes' to place it, or tell me what to change."
+  ]
+ },
+ {
+  "id": 15,
+  "text": "chicken biryani for two",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 3,
+  "seconds": 15.6,
+  "tokens_in": 6299,
+  "tokens_out": 154,
+  "replies": [
+   "I’m sorry—I couldn’t find any chicken biryani options within your budget in Delhi. Would you like me to look for a slightly more expensive option or try a different dish?"
+  ]
+ },
+ {
+  "id": 16,
+  "text": "jain food, gluten free",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.9,
+  "tokens_in": 3532,
+  "tokens_out": 53,
+  "replies": [
+   "Sure! Could you let me know which dish or cuisine you’d like to order?"
+  ]
+ },
+ {
+  "id": 17,
+  "text": "chinese food, I am allergic to soy",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.0,
+  "tokens_in": 2901,
+  "tokens_out": 63,
+  "replies": [
+   "I’m sorry, but there are no open vegetarian Chinese restaurants in Pune that can guarantee a soy‑free menu right now. Would you like me to look for a different cuisine that meets your vegetarian and soy‑free requirements?"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "make it two",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 2.7,
+  "tokens_in": 1397,
+  "tokens_out": 10,
+  "replies": [
+   "Which dish would you like to set the quantity to two?"
+  ]
+ },
+ {
+  "id": 19,
+  "text": "egg fried rice please",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.7,
+  "tokens_in": 3335,
+  "tokens_out": 70,
+  "replies": [
+   "I’m sorry, but all the fried‑rice options we have contain egg, which you need to avoid. Would you like a similar non‑egg Chinese rice dish instead?"
+  ]
+ },
+ {
+  "id": 20,
+  "text": "a dessert under 150",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.3,
+  "tokens_in": 2902,
+  "tokens_out": 64,
+  "replies": [
+   "I’m sorry, there are no vegetarian dessert options under ₹150 that are free of tree nuts in Mumbai. Would you like me to show the closest available desserts (perhaps a bit higher in price or with a different allergen profile)?"
+  ]
+ },
+ {
+  "id": 21,
+  "text": "a vegetarian dinner without dairy under 350",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.4,
+  "tokens_in": 2927,
+  "tokens_out": 69,
+  "replies": [
+   "I’m sorry, there are no vegetarian, dairy‑free dinner options under ₹350 right now. Would you like me to show the closest alternatives that are available?"
+  ]
+ },
+ {
+  "id": 22,
+  "text": "chicken biryani for two",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 4,
+  "seconds": 18.6,
+  "tokens_in": 5644,
+  "tokens_out": 62,
+  "replies": [
+   "Here is your order from Tiffin Express 76: total ₹456, about 30 min. Reply 'yes' to place it, or tell me what to change.",
+   "Done! Order ORD-1DE547CC is placed: ₹456 from Tiffin Express 76, arriving in about 30 minutes."
+  ]
+ }
+]

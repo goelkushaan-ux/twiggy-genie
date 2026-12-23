@@ -214,3 +214,12 @@ def test_what_the_ai_sees_stays_small():
     aged = age_history(history)
     assert [m["result"].get("omitted") is not None for m in aged if m["role"] == "tool"] == [True, True, False, False]
     assert age_history(history[:6]) == history[:6]  # short chats are untouched
+
+
+def test_app_makes_the_preview_when_the_ai_only_adds_to_the_cart():
+    uid, dish = make_user(), pune_dishes()[0]
+    ai = ScriptedAI([("call", "add_to_cart", {"dish_id": dish.id, "quantity": 2})],
+                    [("text", "Added. Would you like a preview?")])
+    events, _ = chat(ai, uid, "two of those")
+    assert "preview" in types(events) and "order" not in types(events)
+    assert orders_of(uid) == 0

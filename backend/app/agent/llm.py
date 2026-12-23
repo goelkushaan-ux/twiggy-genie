@@ -103,7 +103,8 @@ class GeminiLLM:
     name = "gemini"
 
     def __init__(self, api_key: str, models, client=None, retries: int = 4, sleep=time.sleep):
-        self.client = client or genai.Client(api_key=api_key)
+        # timeout is in milliseconds: a stuck request must not hang the customer
+        self.client = client or genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=30_000))
         self.models = [models] if isinstance(models, str) else list(models)
         self.retries, self.sleep = retries, sleep
 
@@ -147,6 +148,12 @@ class GeminiLLM:
                         break  # quota resets too far away: try the next model
                     if attempt < self.retries - 1:
                         self.sleep(delay)
+                except Exception as error:  # timeout or network trouble, not an API reply
+                    last_error = errors.APIError(503, {"error": {"message": type(error).__name__}})
+                    log.warning("Gemini %s network error: %s", model, type(error).__name__)
+                    if started:
+                        raise LLMUnavailable("Gemini failed mid-answer") from error
+                    break
         detail = f"{last_error.code} {last_error.message}" if last_error else "no model configured"
         raise LLMUnavailable(f"Gemini unavailable: {detail}")
 

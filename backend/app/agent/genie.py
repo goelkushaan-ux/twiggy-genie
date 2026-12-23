@@ -156,6 +156,7 @@ class Genie:
         yield {"type": "done", "session_id": chat.id, **stats}
 
     def _loop(self, chat, user_id, system, history, stats):
+        cart_changed = False
         for _ in range(MAX_STEPS):
             text, calls, raw = "", [], None
             stats["llm_calls"] += 1
@@ -169,6 +170,8 @@ class Genie:
                     raw = event.raw
             history.append({"role": "assistant", "text": text, "calls": calls, "raw": raw})
             if not calls:
+                if cart_changed:  # the AI stopped without a preview, so the app makes one
+                    yield from self._auto_preview(chat, user_id, history, stats)
                 return
 
             previewed = None
@@ -178,23 +181,35 @@ class Genie:
                 yield from events
                 history.append({"role": "tool", "name": call["name"], "call_id": call["id"],
                                 "result": {"ok": ok, **(llm_view(call["name"], data) if ok else data)}})
+                if ok and call["name"] in ("add_to_cart", "update_cart_item"):
+                    cart_changed = True
                 if ok and call["name"] == "preview_order":
                     previewed = data
             if previewed:  # stop here: the customer must see the preview and say yes
-                chat.pending = {"confirmation_id": previewed["confirmation_id"],
-                                "total": previewed["total"],
-                                "high_value": previewed["requires_high_value_ack"],
-                                "stage": "preview"}
-                reply = (f"Here is your order from {previewed['restaurant_name']}: "
-                         f"total {_money(previewed['total'])}, about {previewed['eta_minutes']} min. "
-                         "Reply 'yes' to place it, or tell me what to change.")
-                history.append({"role": "assistant", "text": reply})
-                yield {"type": "preview", "preview": previewed}
-                yield {"type": "text", "delta": reply}
+                yield from self._ask_to_confirm(chat, previewed, history)
                 return
         reply = "I got stuck on that one. Could you say it a little differently?"
         history.append({"role": "assistant", "text": reply})
         yield {"type": "text", "delta": reply}
+
+    def _ask_to_confirm(self, chat, preview, history, gap=""):
+        chat.pending = {"confirmation_id": preview["confirmation_id"], "total": preview["total"],
+                        "high_value": preview["requires_high_value_ack"], "stage": "preview"}
+        reply = (f"Here is your order from {preview['restaurant_name']}: "
+                 f"total {_money(preview['total'])}, about {preview['eta_minutes']} min. "
+                 "Reply 'yes' to place it, or tell me what to change.")
+        history.append({"role": "assistant", "text": reply})
+        yield {"type": "preview", "preview": preview}
+        yield {"type": "text", "delta": gap + reply}
+
+    def _auto_preview(self, chat, user_id, history, stats):
+        """A preview places nothing. If it fails (budget, empty cart) the AI's reply stands."""
+        stats["tool_calls"] += 1
+        ok, data, events = self._run(chat, user_id, "preview_order",
+                                     {"max_total": chat.stated_budget}, "app")
+        yield from events
+        if ok:
+            yield from self._ask_to_confirm(chat, data, history, gap="\n\n")
 
     def _run(self, chat, user_id, name, args, source):
         """One guarded tool call. Returns (ok, data, events for the screen)."""

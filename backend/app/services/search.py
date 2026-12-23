@@ -7,6 +7,9 @@ from app.models import Dish, Restaurant, User
 from app.services.policy import is_safe
 
 MINUTES_PER_KM = 3  # assumption: 20 km/h in city traffic
+# Words that say nothing about which dish: no dish is called "lunch".
+GENERIC_WORDS = {"food", "meal", "breakfast", "lunch", "dinner", "snack", "something",
+                 "light", "veg", "vegetarian", "jain"}
 
 
 def distance_km(lat1, lng1, lat2, lng2) -> float:
@@ -41,6 +44,10 @@ def search_restaurants(session: Session, user: User, *, query=None, cuisine=None
         select(Dish, Restaurant).join(Restaurant, Dish.restaurant_id == Restaurant.id)
         .where(Restaurant.city == user.city, Restaurant.is_open)
     ).all()
+
+    # A query made only of generic words would wrongly match nothing, so ignore it.
+    if query and set(query.lower().split()) <= GENERIC_WORDS:
+        query = None
 
     found = {}
     for dish, r in rows:

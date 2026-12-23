@@ -55,3 +55,9 @@ def test_query_matches_dish_cuisine_or_restaurant_names_not_adjectives():
     assert chinese and all(r["cuisine"] == "Chinese" for r in chinese)
     dish = chinese[0]["dishes"][0]["name"].split()[0]
     assert search(h, query=dish.lower())
+
+
+def test_meal_words_are_not_treated_as_dish_names():
+    h = auth()
+    assert search(h, query="dinner") == search(h) != []
+    assert search(h, query="jain lunch") == search(h)
