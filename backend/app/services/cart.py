@@ -127,6 +127,8 @@ def validated_lines(session: Session, user: User, cart: Cart):
     if not lines:
         raise ServiceError("CART_EMPTY", "your cart is empty")
     restaurant = session.get(Restaurant, cart.restaurant_id)
+    if restaurant.city != user.city:  # the customer may have moved since adding
+        raise ServiceError("OTHER_CITY", f"{restaurant.name} does not deliver to {user.city}")
     if not restaurant.is_open:
         raise ServiceError("RESTAURANT_CLOSED", f"{restaurant.name} is closed")
     for dish, _ in lines:
