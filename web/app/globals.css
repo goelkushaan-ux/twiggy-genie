@@ -13,6 +13,7 @@ header { display: flex; justify-content: space-between; align-items: center; }
 .lines > * { flex-shrink: 0; overflow-wrap: anywhere; }
 .you, .genie, .preview { padding: .7rem; border-radius: 10px; max-width: 85%; background: #fff; }
 .you { align-self: flex-end; background: #ffedd5; }
+.you, .genie { white-space: pre-wrap; } /* keep the line breaks */
 .tool { font: .75rem monospace; color: #666; }
 .preview { border: 2px solid #c2410c; }
 .chat form { display: flex; gap: .5rem; padding-top: .5rem; }

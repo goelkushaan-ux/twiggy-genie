@@ -6,6 +6,10 @@ const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune", "Chennai"];
 const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
 type Line = { who: "you" | "genie" | "tool" | "error"; text: string };
 
+// The AI marks names as **bold**. Show that as real bold text (no HTML is ever injected).
+const bold = (text: string) =>
+  text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+
 export default function Page() {
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -116,7 +120,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
         </header>
         <div className="lines">
           {!lines.length && <p className="muted">Try: something spicy under ₹300 in 30 minutes</p>}
-          {lines.map((l, i) => <div key={i} className={l.who}>{l.text}</div>)}
+          {lines.map((l, i) => <div key={i} className={l.who}>{bold(l.text)}</div>)}
           {busy && <p className="muted">Genie is working…</p>}
           {preview && <div className="preview">
             <b>{preview.restaurant_name}</b>
