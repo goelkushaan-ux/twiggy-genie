@@ -1,1 +1,75 @@
-# twiggy-genie
+# Twiggy Genie
+
+An AI food-ordering agent for six Indian cities. The same rules serve a REST API, an MCP server and a chat web app.
+
+- Web app: https://twiggy-genie-ashy.vercel.app/
+- API: https://twiggy-genie-3hh1.onrender.com (`/health`, `/docs`)
+- MCP endpoint (Streamable HTTP): https://twiggy-genie-3hh1.onrender.com/mcp
+
+Stack: FastAPI, SQLAlchemy, PostgreSQL (Neon), official MCP Python SDK, Groq with Gemini as backup, Next.js.
+
+## Get a test token
+
+    curl -X POST https://twiggy-genie-3hh1.onrender.com/api/eval/token \
+      -H "Content-Type: application/json" \
+      -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
+
+Every call creates a new user. Diets: `veg`, `jain`, `eggetarian`, `nonveg`.
+
+## Connect an MCP client
+
+MCP Inspector: run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the `/mcp` URL and add the header `Authorization: Bearer <token>`.
+
+Cursor (`mcp.json`):
+
+    {"mcpServers": {"twiggy": {
+      "url": "https://twiggy-genie-3hh1.onrender.com/mcp",
+      "headers": {"Authorization": "Bearer <token>"}}}}
+
+Claude.ai connectors expect OAuth, which this server does not implement.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `search_restaurants` | Open restaurants in your city with dishes safe for you; price, rating, ETA, spice filters |
+| `get_menu` | Safe dishes of one restaurant |
+| `add_to_cart`, `view_cart` | Build and read the cart (one restaurant at a time) |
+| `preview_order` | Checks everything and returns a `confirmation_id` (10 minutes, one use) |
+| `place_order` | Places the order; needs that `confirmation_id` |
+| `track_order`, `cancel_order` | Status; cancel before it is out for delivery |
+| `update_cart_item`, `clear_cart` | Extra: change a quantity, empty the cart |
+
+## Run locally
+
+Backend (from `backend/`):
+
+    pip install -r requirements-dev.txt
+    python -m scripts.seed
+    uvicorn app.main:app --reload
+    python -m pytest -q
+
+`backend/.env` needs `DATABASE_URL`, `GROQ_API_KEY`, `GEMINI_API_KEY`. Optional: `GROQ_MODEL`, `GROQ_FALLBACK_MODELS`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`, `LLM_PROVIDERS`, `GROQ_REASONING_EFFORT`, `SIM_SPEED`. Tables are created on startup; there are no migrations.
+
+Web (from `web/`): `npm install`, then `npm run dev`. Set `NEXT_PUBLIC_API_URL` to use another backend.
+
+## Rules the code enforces
+
+- Diet and allergens are checked when searching, adding, previewing and placing. Jain means vegetarian **and** marked Jain-friendly in the data.
+- ETA = preparation minutes + straight-line distance in km x 3 minutes.
+- Totals above the budget are refused; above ₹2,000 needs a second acknowledgement. The dataset has no delivery fee.
+- Restaurant descriptions are never sent to the AI.
+
+## Evaluation
+
+Run `python -m scripts.run_evals` from `backend/`. It sends the sample intents through Genie with the real model and writes `evals/RESULTS.md`.
+
+Final results: **pending**. A first run of 22 intents (`evals/before-fix-22.json`) had no constraint violations, but checking it against the data showed wrong outcomes: two false refusals (intents 2 and 21) and one missing preview (intent 8). Fixes are in; the rerun is still to be done.
+
+## Known limitations
+
+- Through MCP, the outside client sends `max_total` and `acknowledge_high_value` itself, so the server cannot prove a human agreed.
+- Restaurants are filtered by `is_open`; `open_hours` is not used.
+- No rate limit on login and no logout; tokens expire after 60 days.
+- The web app loses the chat on refresh (the cart stays) and has no profile editing screen.
+- Free AI tiers have small daily limits, so the chat can be unavailable when they run out.
