@@ -22,7 +22,7 @@ def is_no(text: str) -> bool:
 
 _AFTER = r"(?!\d)(?!\s*(?:min|mins|minute|minutes|hr|hrs|hour|hours|km|%|people|persons))"
 _BEFORE = re.compile(
-    r"(?:₹|rs\.?|inr|rupees?|under|below|within|upto|up to|budget(?:\s+(?:is|of))?|max(?:imum)?|limit(?:\s+of)?)"
+    r"(?:₹|rs\.?|inr|rupees?|under|below|within|upto|up to|budget(?:\s+(?:is|of|to))?|max(?:imum)?|limit(?:\s+of)?)"
     r"\s*:?\s*(\d[\d,]*)" + _AFTER, re.I)
 _TRAILING = re.compile(r"(\d[\d,]*)\s*(?:₹|rs\b|rupees?|inr)", re.I)
 

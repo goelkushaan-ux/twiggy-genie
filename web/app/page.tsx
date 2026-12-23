@@ -91,7 +91,6 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
     else if (e.type === "tool_result") add("tool", `${e.ok ? "✓" : "✗"} ${e.name}${e.ok ? "" : " " + JSON.stringify(e.error ?? "")}`);
     else if (e.type === "cart") setCart(e.cart);
     else if (e.type === "preview") setPreview(e.preview);
-    else if (e.type === "order") add("genie", `Order ${e.order.order_id}: ${e.order.status}`);
     else if (e.type === "error") add("error", e.message);
   }
 
