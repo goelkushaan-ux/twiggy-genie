@@ -106,3 +106,13 @@ class Order(Base):
     eta_minutes: Mapped[int]
     placed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    history: Mapped[list[dict]] = mapped_column(JSON, default=list)  # what the AI has seen
+    pending: Mapped[dict | None] = mapped_column(JSON)  # a preview that waits for the customer's yes
+    stated_budget: Mapped[int | None]  # a limit the customer wrote in chat

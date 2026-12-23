@@ -1,8 +1,12 @@
+import json
+
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.agent import genie as genie_module
 from app.auth import user_for_token
 from app.db import engine
 from app.models import User
@@ -112,3 +116,24 @@ def get_order(order_id: str, user: User = Depends(current_user), session: Sessio
 @router.post("/orders/{order_id}/cancel")
 def cancel(order_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
     return orders.cancel_order(session, user, order_id)
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    session_id: str | None = None
+
+
+@router.post("/chat")
+def chat(body: ChatIn, user: User = Depends(current_user)):
+    """Streams Genie's reply as server-sent events: text, tool calls, cart and preview cards."""
+    genie = genie_module.get_genie()
+    if genie is None:
+        raise HTTPException(503, "chat is not configured: GEMINI_API_KEY is missing")
+    user_id = user.id
+
+    def events():
+        for event in genie.handle(user_id, body.session_id, body.message):
+            yield f"data: {json.dumps(event)}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

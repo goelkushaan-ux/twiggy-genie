@@ -147,3 +147,16 @@ def test_order_status_follows_the_clock(monkeypatch):
         assert orders.order_status(order, start + timedelta(minutes=minutes)) == status
     order.cancelled_at = start
     assert orders.order_status(order, start) == "CANCELLED"
+
+
+def test_cancelling_is_refused_once_the_rider_has_the_food(monkeypatch):
+    dish, h = dishes()[0], auth()
+    add(h, dish)
+    cid = client.post("/api/orders/preview", headers=h, json={}).json()["confirmation_id"]
+    oid = client.post("/api/orders", headers=h, json={"confirmation_id": cid}).json()["order_id"]
+    with Session(engine) as session, session.begin():  # pretend it was placed an hour ago
+        session.execute(update(Order).where(Order.id == oid)
+                        .values(placed_at=datetime.now(timezone.utc) - timedelta(hours=1)))
+    monkeypatch.setattr(orders, "SIM_SPEED", 1)
+    assert client.get(f"/api/orders/{oid}", headers=h).json()["status"] == "DELIVERED"
+    assert code(client.post(f"/api/orders/{oid}/cancel", headers=h)) == "NOT_CANCELLABLE"

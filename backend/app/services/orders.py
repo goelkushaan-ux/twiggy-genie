@@ -13,7 +13,8 @@ from app.services.search import eta_minutes
 
 CONFIRMATION_MINUTES = 10
 # Real delivery takes ~30 minutes; the simulator runs this many times faster so it can be demoed.
-SIM_SPEED = float(os.environ.get("SIM_SPEED", "10"))
+# At 6x an order is delivered in about 5 real minutes and stays cancellable for 2-5 minutes.
+SIM_SPEED = float(os.environ.get("SIM_SPEED", "6"))
 
 
 def now() -> datetime:
@@ -128,7 +129,7 @@ def cancel_order(session: Session, user: User, order_id: str) -> dict:
     status = order_status(order)
     if status == "CANCELLED":
         raise ServiceError("ALREADY_CANCELLED", "this order is already cancelled")
-    if status not in ("PLACED", "ACCEPTED"):
+    if status not in ("PLACED", "ACCEPTED", "PREPARING"):  # not once the rider has the food
         raise ServiceError("NOT_CANCELLABLE", f"the order is {status} and can no longer be cancelled")
     order.cancelled_at = now()
     session.flush()

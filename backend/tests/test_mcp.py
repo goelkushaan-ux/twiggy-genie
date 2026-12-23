@@ -36,12 +36,12 @@ def base():
 
 def token(base, diet="nonveg", allergens=(), city="Pune", budget=500):
     body = {"diet": diet, "allergens": list(allergens), "city": city, "budget": budget}
-    return httpx2.post(base + "/api/eval/token", json=body).json()["token"]
+    return httpx2.post(base + "/api/eval/token", json=body, timeout=60).json()["token"]
 
 
 def call(base, tok, name, **args):
     async def go():
-        client = httpx2.AsyncClient(headers={"Authorization": "Bearer " + tok})
+        client = httpx2.AsyncClient(headers={"Authorization": "Bearer " + tok}, timeout=60)
         async with Client(streamable_http_client(base + "/mcp", http_client=client)) as c:
             return await c.call_tool(name, args)
     return asyncio.run(go())
@@ -65,14 +65,14 @@ def pune_dish(**wanted):
 
 
 def test_auth_is_required(base):
-    assert httpx2.post(base + "/mcp", json={}).status_code == 401
-    assert httpx2.post(base + "/mcp", json={}, headers={"Authorization": "Bearer nope"}).status_code == 401
-    assert httpx2.get(base + "/nothing").status_code == 404
+    assert httpx2.post(base + "/mcp", json={}, timeout=60).status_code == 401
+    assert httpx2.post(base + "/mcp", json={}, headers={"Authorization": "Bearer nope"}, timeout=60).status_code == 401
+    assert httpx2.get(base + "/nothing", timeout=60).status_code == 404
 
 
 def test_tools_and_schemas(base):
     async def go():
-        client = httpx2.AsyncClient(headers={"Authorization": "Bearer " + token(base)})
+        client = httpx2.AsyncClient(headers={"Authorization": "Bearer " + token(base)}, timeout=60)
         async with Client(streamable_http_client(base + "/mcp", http_client=client)) as c:
             return (await c.list_tools()).tools
     tools = {t.name: t for t in asyncio.run(go())}

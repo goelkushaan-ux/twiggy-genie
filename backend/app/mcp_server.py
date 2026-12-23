@@ -132,7 +132,7 @@ def track_order(order_id: str) -> schemas.Order:
     return run(lambda s, u: schemas.Order.model_validate(orders.track_order(s, u, order_id)))
 
 
-@mcp.tool(description="Cancel an order. Only possible while it is PLACED or ACCEPTED.")
+@mcp.tool(description="Cancel an order. Only possible before it is OUT_FOR_DELIVERY.")
 def cancel_order(order_id: str) -> schemas.Order:
     return run(lambda s, u: schemas.Order.model_validate(orders.cancel_order(s, u, order_id)))
 
