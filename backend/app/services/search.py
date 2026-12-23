@@ -46,7 +46,7 @@ def search_restaurants(session: Session, user: User, *, query=None, cuisine=None
     for dish, r in rows:
         if not is_safe(dish, user, list(exclude_allergens)):
             continue
-        if query and query.lower() not in dish.name.lower():
+        if query and not any(query.lower() in text.lower() for text in (dish.name, r.cuisine, r.name)):
             continue
         if cuisine and cuisine.lower() != r.cuisine.lower():
             continue

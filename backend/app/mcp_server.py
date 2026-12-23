@@ -51,7 +51,9 @@ def run(work):
 @mcp.tool(description="Find open restaurants in the customer's city with dishes that are safe for "
                       "their diet and allergens. All filters are optional.")
 def search_restaurants(
-    query: Annotated[str | None, Field(description="Text in the dish name, e.g. 'biryani'")] = None,
+    query: Annotated[str | None, Field(description="A dish, cuisine or restaurant NAME such as 'biryani' or "
+                                    "'chinese'. Never adjectives: for 'spicy' use min_spice, for 'cheap' "
+                                    "use max_price.")] = None,
     cuisine: str | None = None,
     veg_only: bool = False,
     max_price: Annotated[int | None, Field(description="Max price per dish, in rupees")] = None,

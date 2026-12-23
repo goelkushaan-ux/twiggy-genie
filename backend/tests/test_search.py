@@ -46,3 +46,12 @@ def test_token_and_city_are_enforced():
     assert client.get("/api/restaurants", headers={"Authorization": "Bearer x"}).status_code == 401
     other_city = search(auth(city="Delhi"))[0]["restaurant_id"]
     assert client.get(f"/api/restaurants/{other_city}/menu", headers=auth()).status_code == 404
+
+
+def test_query_matches_dish_cuisine_or_restaurant_names_not_adjectives():
+    h = auth()
+    assert search(h, query="spicy") == []  # an adjective is not a name: the AI must use min_spice
+    chinese = search(h, query="chinese")
+    assert chinese and all(r["cuisine"] == "Chinese" for r in chinese)
+    dish = chinese[0]["dishes"][0]["name"].split()[0]
+    assert search(h, query=dish.lower())
