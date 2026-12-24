@@ -19,6 +19,14 @@ const STEP: Record<string, string> = {
   cancel_order: "Cancelled the order",
 };
 
+// Suggestion buttons that make sense for each diet.
+const IDEAS: Record<string, string[]> = {
+  veg: ["Something spicy under ₹300", "A veg dinner under ₹350", "A dessert under ₹150"],
+  jain: ["A light Jain lunch", "Jain snacks", "A dessert under ₹150"],
+  eggetarian: ["Egg fried rice", "Something spicy under ₹300", "A dessert under ₹150"],
+  nonveg: ["Chicken biryani for two", "Something spicy under ₹300", "A dessert under ₹150"],
+};
+
 export default function Page() {
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -53,7 +61,8 @@ function Auth({ onToken }: { onToken: (t: string) => void }) {
 
   return (
     <form className="auth" onSubmit={submit}>
-      <h1>Twiggy Genie</h1>
+      <h1>🍽️ Twiggy Genie</h1>
+      <p className="muted">Tell me what you feel like eating.</p>
       <input name="email" type="email" placeholder="Email" required />
       <input name="password" type="password" placeholder="Password" minLength={signup ? 8 : 1} required />
       {signup && <>
@@ -80,13 +89,17 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [diet, setDiet] = useState("");
   const add = (who: Line["who"], text: string) => setLines(l => [...l, { who, text }]);
 
   async function loadCart() {
     try { setCart(await (await call("/api/cart", token)).json()); }
     catch (err: any) { if (err.status === 401) logout(); }
   }
-  useEffect(() => { loadCart(); }, []);
+  async function loadDiet() {
+    try { setDiet((await (await call("/api/profile", token)).json()).diet); } catch { /* no buttons then */ }
+  }
+  useEffect(() => { loadCart(); loadDiet(); }, []);
 
   function onEvent(e: any) {
     if (e.type === "session") setSession(e.session_id);
@@ -121,7 +134,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
     <main>
       <section className="chat">
         <header>
-          <h1>Twiggy Genie</h1>
+          <h1>🍽️ Twiggy Genie</h1>
           <span>
             <button className="link" disabled={busy} onClick={() => { setSession(null); setLines([]); setPreview(null); }}>New chat</button>
             <button className="link" onClick={() => setEditing(!editing)}>{editing ? "Close profile" : "Profile"}</button>
@@ -129,7 +142,13 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           </span>
         </header>
         <div className="lines">
-          {!lines.length && <p className="muted">Try: something spicy under ₹300 in 30 minutes</p>}
+          {!lines.length && <>
+            <h2>What are you craving? 🍛</h2>
+            <div className="chips">
+              {(IDEAS[diet] ?? [])
+                .map(text => <button key={text} disabled={busy} onClick={() => send(text)}>{text}</button>)}
+            </div>
+          </>}
           {lines.map((l, i) => l.who === "tool"
             ? <details key={i} className="tool"><summary>{l.text.split("|")[0]}</summary>{l.text.slice(l.text.indexOf("|") + 1)}</details>
             : <div key={i} className={l.who}>{bold(l.text)}</div>)}
@@ -149,8 +168,8 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
         </form>
       </section>
       <aside>
-        {editing && <Profile token={token} onSaved={() => { setPreview(null); loadCart(); }} />}
-        <h2>Cart</h2>
+        {editing && <Profile token={token} onSaved={() => { setPreview(null); loadCart(); loadDiet(); }} />}
+        <h2>🛒 Cart</h2>
         {!cart?.items?.length ? <p className="muted">Your cart is empty.</p> : <>
           <b>{cart.restaurant_name}</b>
           {cart.items.map((i: any) => <p key={i.dish_id}>{i.quantity} × {i.name}<br />₹{i.unit_price} each · ₹{i.line_total}</p>)}

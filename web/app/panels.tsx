@@ -69,7 +69,7 @@ export function Profile({ token, onSaved }: { token: string; onSaved: () => void
       <h2>Profile</h2>
       <label>Address<input name="address" defaultValue={profile.address} minLength={3} required /></label>
       <label>City<select name="city" defaultValue={profile.city}>{CITIES.map(c => <option key={c}>{c}</option>)}</select></label>
-      <label>Diet<select name="diet" defaultValue={profile.diet}>
+      <label>Food preference<select name="diet" defaultValue={profile.diet}>
         {["veg", "jain", "eggetarian", "nonveg"].map(d => <option key={d}>{d}</option>)}</select></label>
       <label>Allergies<input name="allergens" defaultValue={profile.allergens.join(", ")} /></label>
       <label>Budget (₹)<input name="budget" type="number" min={1} defaultValue={profile.budget} required /></label>
