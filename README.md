@@ -77,7 +77,7 @@ Full run of all 40 intents on 24 December 2026 (`evals/full-run-40.md`):
 
 The manual verdicts are in `evals/MANUAL_REVIEW.md`. The three failures (2, 9, 12) were wrong "nothing available" style answers although safe dishes existed.
 
-**One failure and its fix.** In a first run, "lunch" and "dinner" were searched as dish names, so intents 2 and 21 found nothing, and intent 8 added to the cart but skipped the preview. The search now ignores generic meal words and the code makes the preview itself. In the full run 8 and 21 passed. Intent 2 still failed for a second reason: the AI could not see that results were already Jain-filtered. Each result now says so; that change has not been re-evaluated yet.
+**One failure and its fix.** In a first run, "lunch" and "dinner" were searched as dish names, so intents 2 and 21 found nothing, and intent 8 added to the cart but skipped the preview. The search now ignores generic meal words and the code makes the preview itself. In the full run 8 and 21 passed. Intent 2 still failed for a second reason: the AI could not see that results were already Jain-filtered. Each result now says so; a separate retest of intents 2, 9 and 12 after that change got all three right. The table above is from before the change.
 
 ## Known limitations
 

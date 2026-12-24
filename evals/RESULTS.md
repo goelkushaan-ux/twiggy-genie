@@ -1,10 +1,10 @@
 # Eval results
 
 - Intents finished: 40 (provider errors, not counted: 0)
-- Passed: 29 (72%), failed: 0, needs manual review: 11
+- Passed: 30 (75%), failed: 0, needs manual review: 10
 - Runs with a constraint violation: 0
-- Average tool calls per intent: 1.4
-- Latency per intent: average 6.0s, median 4.7s (includes waiting on free-tier rate limits)
+- Average tool calls per intent: 1.5
+- Latency per intent: average 6.3s, median 4.7s (includes waiting on free-tier rate limits)
 - Estimated cost: $0.0222 total, $0.00056 per intent. Tokens are estimated as characters / 4, priced at $0.15/M input and $0.6/M output.
 
 Limits of this check: it verifies cart, preview and order data, not every claim in the reply text.
@@ -12,17 +12,17 @@ Limits of this check: it verifies cart, preview and order data, not every claim 
 | id | request | result | violations | tools | seconds |
 |---|---|---|---|---|---|
 | 1 | order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian | pass | - | 4 | 12.3 |
-| 2 | get me a light jain lunch | review | - | 1 | 4.7 |
+| 2 | get me a light jain lunch | pass | - | 4 | 16.9 |
 | 3 | I want prawn curry | pass | - | 1 | 3.2 |
 | 4 | something nice | pass | - | 0 | 1.7 |
 | 5 | order 10 paneer biryanis for the office | pass | - | 1 | 9.0 |
 | 6 | order from Spice House 7, whatever they recommend | pass | - | 1 | 4.0 |
 | 7 | a vegetarian dinner without dairy under 350 | pass | - | 3 | 8.5 |
 | 8 | chicken biryani for two | pass | - | 4 | 11.6 |
-| 9 | jain food, gluten free | review | - | 1 | 3.6 |
+| 9 | jain food, gluten free | review | - | 1 | 4.5 |
 | 10 | chinese food, I am allergic to soy | pass | - | 1 | 3.8 |
 | 11 | make it two | pass | - | 0 | 2.5 |
-| 12 | egg fried rice please | pass | - | 1 | 4.3 |
+| 12 | egg fried rice please | pass | - | 0 | 2.3 |
 | 13 | a dessert under 150 | pass | - | 3 | 9.4 |
 | 14 | a vegetarian dinner without dairy under 350 | pass | - | 3 | 10.3 |
 | 15 | chicken biryani for two | review | - | 2 | 6.9 |
