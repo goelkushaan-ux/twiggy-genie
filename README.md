@@ -84,5 +84,5 @@ The manual verdicts are in `evals/MANUAL_REVIEW.md`. The three failures (2, 9, 1
 - Through MCP, the outside client sends `max_total` and `acknowledge_high_value` itself, so the server cannot prove a human agreed.
 - Restaurants are filtered by `is_open`; `open_hours` is not used.
 - No rate limit on login and no logout; tokens expire after 60 days.
-- The web app loses the chat on refresh (the cart stays) and has no profile editing screen.
+- The web app loses the chat on refresh (the cart and orders stay).
 - Free AI tiers have small daily limits, so the chat can be unavailable when they run out.

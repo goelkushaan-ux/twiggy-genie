@@ -90,3 +90,15 @@ def test_one_customer_never_sees_another():
     assert client.get("/api/cart", headers=bearer(b)).json()["items"] == []
     assert client.get("/api/profile", headers=bearer(b)).json()["address"] == "House B"
     assert client.get("/api/profile", headers=bearer(a)).json()["email"] == first["email"]
+
+
+def test_order_list_shows_only_my_own_orders():
+    _, a = new_account()
+    _, b = new_account()
+    headers = bearer(a)
+    client.post("/api/cart/items", headers=headers, json={"dish_id": cheapest_dish(headers)})
+    preview = client.post("/api/orders/preview", headers=headers, json={}).json()
+    order = client.post("/api/orders", headers=headers,
+                        json={"confirmation_id": preview["confirmation_id"]}).json()
+    assert [o["order_id"] for o in client.get("/api/orders", headers=headers).json()] == [order["order_id"]]
+    assert client.get("/api/orders", headers=bearer(b)).json() == []

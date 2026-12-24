@@ -108,6 +108,11 @@ def place(body: Place, user: User = Depends(current_user), session: Session = De
     return orders.place_order(session, user, body.confirmation_id, body.acknowledge_high_value)
 
 
+@router.get("/orders")
+def my_orders(user: User = Depends(current_user), session: Session = Depends(get_session)):
+    return orders.list_orders(session, user)
+
+
 @router.get("/orders/{order_id}")
 def get_order(order_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
     return orders.track_order(session, user, order_id)

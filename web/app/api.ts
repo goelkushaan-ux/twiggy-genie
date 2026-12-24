@@ -1,9 +1,9 @@
 // Every call to the backend goes through here.
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "https://twiggy-genie-3hh1.onrender.com";
 
-export async function call(path: string, token: string | null, body?: unknown) {
+export async function call(path: string, token: string | null, body?: unknown, method?: string) {
   const res = await fetch(API + path, {
-    method: body ? "POST" : "GET",
+    method: method ?? (body ? "POST" : "GET"),
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

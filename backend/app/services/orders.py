@@ -124,6 +124,13 @@ def track_order(session: Session, user: User, order_id: str) -> dict:
     return order_view(_own_order(session, user, order_id))
 
 
+def list_orders(session: Session, user: User, limit: int = 5) -> list[dict]:
+    """The caller's own newest orders."""
+    rows = session.scalars(select(Order).where(Order.user_id == user.id)
+                           .order_by(Order.placed_at.desc()).limit(limit))
+    return [order_view(order) for order in rows]
+
+
 def cancel_order(session: Session, user: User, order_id: str) -> dict:
     order = _own_order(session, user, order_id, lock=True)
     status = order_status(order)

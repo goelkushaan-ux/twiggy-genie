@@ -19,8 +19,12 @@ header { display: flex; justify-content: space-between; align-items: center; }
 .chat form { display: flex; gap: .5rem; padding-top: .5rem; }
 .chat form input { flex: 1; min-width: 0; }
 aside { border-left: 1px solid #ddd; padding: 1rem; overflow-y: auto; }
+.profile, .profile label { display: grid; gap: .4rem; }
+.order { border-top: 1px solid #ddd; padding: .6rem 0; font-size: .85rem; }
+.order progress { width: 100%; accent-color: #c2410c; }
+.status { font-weight: 600; }
 .muted { color: #777; } .error { color: #b91c1c; }
 @media (max-width: 700px) {
   main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-  aside { border: 0; border-top: 1px solid #ddd; max-height: 30dvh; }
+  aside { border: 0; border-top: 1px solid #ddd; max-height: 40dvh; }
 }

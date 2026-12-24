@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { call, readEvents } from "./api";
+import { Orders, Profile } from "./panels";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune", "Chennai"];
 const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
@@ -70,6 +71,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   const [session, setSession] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const add = (who: Line["who"], text: string) => setLines(l => [...l, { who, text }]);
 
   async function loadCart() {
@@ -114,6 +116,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           <h1>Twiggy Genie</h1>
           <span>
             <button className="link" disabled={busy} onClick={() => { setSession(null); setLines([]); setPreview(null); }}>New chat</button>
+            <button className="link" onClick={() => setEditing(!editing)}>{editing ? "Close profile" : "Profile"}</button>
             <button className="link" onClick={logout}>Log out</button>
           </span>
         </header>
@@ -136,6 +139,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
         </form>
       </section>
       <aside>
+        {editing && <Profile token={token} onSaved={() => { setPreview(null); loadCart(); }} />}
         <h2>Cart</h2>
         {!cart?.items?.length ? <p className="muted">Your cart is empty.</p> : <>
           <b>{cart.restaurant_name}</b>
@@ -144,6 +148,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           <b>Total ₹{cart.total}</b>
           {cart.over_budget && <p className="error">Above your ₹{cart.budget} budget</p>}
         </>}
+        <Orders token={token} refresh={busy} />
       </aside>
     </main>
   );
