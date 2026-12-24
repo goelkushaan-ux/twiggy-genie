@@ -5,12 +5,52 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 4,
-  "seconds": 19.0,
+  "seconds": 12.3,
   "tokens_in": 5503,
   "tokens_out": 61,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "peanut"
+     ],
+     "max_eta_minutes": 30,
+     "max_price": 300,
+     "min_rating": null,
+     "min_spice": 3,
+     "query": null,
+     "veg_only": true
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D1815",
+     "exclude_allergens": [
+      "peanut"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": 500
+    }
+   ],
+   [
+    "place_order",
+    {
+     "confirmation_id": "cnf_3NaMmmzlpijysjSb",
+     "acknowledge_high_value": false
+    }
+   ]
+  ],
   "replies": [
    "Here is your order from Tadka Cafe 73: total ₹272, about 26 min. Reply 'yes' to place it, or tell me what to change.",
-   "Done! Order ORD-A054299D is placed: ₹272 from Tadka Cafe 73, arriving in about 26 minutes."
+   "Done! Order ORD-809D5BDC is placed: ₹272 from Tadka Cafe 73, arriving in about 26 minutes."
   ]
  },
  {
@@ -19,11 +59,26 @@
   "status": "review",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 9.1,
-  "tokens_in": 2914,
-  "tokens_out": 74,
+  "seconds": 4.7,
+  "tokens_in": 3040,
+  "tokens_out": 60,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [],
+     "max_eta_minutes": null,
+     "max_price": 200,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "lunch",
+     "veg_only": true
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry, but there are no Jain‑friendly lunch options available within your budget right now. Would you like me to look for a slightly more expensive option, or perhaps a different cuisine?"
+   "Could you confirm you’d like a Jain‑friendly dish (no onion, garlic, or root vegetables) from the options shown?"
   ]
  },
  {
@@ -32,11 +87,23 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 8.5,
-  "tokens_in": 2922,
-  "tokens_out": 74,
+  "seconds": 3.2,
+  "tokens_in": 2897,
+  "tokens_out": 52,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "city": "Chennai",
+     "exclude_allergens": [
+      "shellfish"
+     ],
+     "query": "prawn curry"
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry, there are no available restaurants with a prawn curry that meet your preferences. Would you like to try a different seafood dish or a non‑seafood alternative?"
+   "I’m sorry, there are no available restaurants in Chennai that can serve a prawn curry while avoiding shellfish. Would you like to try a different seafood dish or a non‑seafood alternative?"
   ]
  },
  {
@@ -45,9 +112,10 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 0,
-  "seconds": 3.1,
+  "seconds": 1.7,
   "tokens_in": 1397,
   "tokens_out": 19,
+  "calls": [],
   "replies": [
    "Could you let me know what kind of dish or cuisine you’d like (e.g., “paneer tikka,” “North Indian,” “something cheap,” etc.)?"
   ]
@@ -58,11 +126,26 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 7.3,
+  "seconds": 9.0,
   "tokens_in": 2922,
-  "tokens_out": 67,
+  "tokens_out": 71,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [],
+     "max_eta_minutes": null,
+     "max_price": null,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "paneer biryani",
+     "veg_only": true
+    }
+   ]
+  ],
   "replies": [
-   "I couldn’t find any restaurants with paneer biryani available right now. Would you like me to suggest a similar vegetarian dish instead?"
+   "I couldn’t find any restaurants in Pune with a paneer biryani right now. Would you like me to look for a similar vegetarian dish (like veg biryani or paneer pulao) instead?"
   ]
  },
  {
@@ -71,11 +154,28 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 7.6,
-  "tokens_in": 2912,
-  "tokens_out": 39,
+  "seconds": 4.0,
+  "tokens_in": 2936,
+  "tokens_out": 71,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "peanut"
+     ],
+     "max_eta_minutes": null,
+     "max_price": 500,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "Spice House 7",
+     "veg_only": false
+    }
+   ]
+  ],
   "replies": [
-   "I couldn’t find “Spice House 7” in Bengaluru. Could you suggest another restaurant you’d like, or give a different name?"
+   "I’m sorry, but I couldn’t find a restaurant named “Spice House 7” in Bengaluru. Would you like me to suggest a similar non‑veg place that fits your budget and avoids peanuts?"
   ]
  },
  {
@@ -84,9 +184,42 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 3,
-  "seconds": 20.6,
+  "seconds": 8.5,
   "tokens_in": 5961,
   "tokens_out": 61,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "max_eta_minutes": null,
+     "max_price": 350,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": true
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D2101",
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": null
+    }
+   ]
+  ],
   "replies": [
    "Here is your order from Sweet Corner 85: total ₹272, about 21 min. Reply 'yes' to place it, or tell me what to change."
   ]
@@ -94,27 +227,81 @@
  {
   "id": 8,
   "text": "chicken biryani for two",
-  "status": "review",
+  "status": "pass",
   "violations": [],
-  "tool_calls": 2,
-  "seconds": 9.5,
-  "tokens_in": 5094,
-  "tokens_out": 75,
+  "tool_calls": 4,
+  "seconds": 11.6,
+  "tokens_in": 5630,
+  "tokens_out": 62,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [],
+     "max_eta_minutes": null,
+     "max_price": null,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "chicken biryani",
+     "veg_only": false
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D1698",
+     "exclude_allergens": [],
+     "quantity": 2
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": 500
+    }
+   ],
+   [
+    "place_order",
+    {
+     "confirmation_id": "cnf_D5Z5UTJmP9mL7xOB",
+     "acknowledge_high_value": false
+    }
+   ]
+  ],
   "replies": [
-   "Your order has been added to the cart:\n\n- Hyderabadi Chicken Biryari (Special) x2 – ₹368  \n\nWould you like to preview the order?"
+   "Here is your order from Masala Cafe 68: total ₹368, about 43 min. Reply 'yes' to place it, or tell me what to change.",
+   "Done! Order ORD-D2DADF47 is placed: ₹368 from Masala Cafe 68, arriving in about 43 minutes."
   ]
  },
  {
   "id": 9,
   "text": "jain food, gluten free",
-  "status": "pass",
+  "status": "review",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 10.9,
-  "tokens_in": 3547,
-  "tokens_out": 64,
+  "seconds": 3.6,
+  "tokens_in": 3575,
+  "tokens_out": 82,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "gluten"
+     ],
+     "max_eta_minutes": null,
+     "max_price": null,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": true
+    }
+   ]
+  ],
   "replies": [
-   "Here are some Jain‑friendly, gluten‑free dishes available in Delhi:\n\n| Restaurant | Dish | Price (₹) | Spice (0‑5) | ETA (min) |\n|------------|------|----------|-------------|-----------|\n| **Dragon Express 9** | Jeera Rice (veg) | 341 | 1 | 33 |\n| **Tadka Express 33** | Jeera Rice (Special) | 184 | 1 | 23 |\n| **Spice Junction 105** | Jeera Rice (veg) | 228 | 1 | 39 |\n\nLet me know which dish (and how many) you’d like to add to your cart."
+   "I’m not seeing any Jain‑friendly dishes (which avoid onion, garlic, and root vegetables) in the current results. Would you like me to look for Jain‑compatible options that may include dairy, or should I search for something else?"
   ]
  },
  {
@@ -123,11 +310,23 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 4.2,
+  "seconds": 3.8,
   "tokens_in": 2899,
-  "tokens_out": 56,
+  "tokens_out": 52,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": "Chinese",
+     "exclude_allergens": [
+      "soy"
+     ],
+     "veg_only": true
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry, there are no vegetarian Chinese restaurants in Hyderabad that can guarantee a soy‑free menu. Would you like to see the closest alternatives (e.g., other cuisines that are vegetarian and soy‑free)?"
+   "I couldn’t find any vegetarian Chinese restaurants in Hyderabad that are soy‑free. Would you like me to look for Chinese options that may contain soy, or try a different cuisine?"
   ]
  },
  {
@@ -136,9 +335,10 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 0,
-  "seconds": 7.5,
+  "seconds": 2.5,
   "tokens_in": 1396,
   "tokens_out": 10,
+  "calls": [],
   "replies": [
    "Which dish would you like to set the quantity to two?"
   ]
@@ -149,11 +349,28 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 6.5,
+  "seconds": 4.3,
   "tokens_in": 3059,
-  "tokens_out": 61,
+  "tokens_out": 73,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "egg"
+     ],
+     "max_eta_minutes": null,
+     "max_price": null,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "fried rice",
+     "veg_only": false
+    }
+   ]
+  ],
   "replies": [
-   "I’m seeing only fried‑rice dishes that contain egg. Would you like a non‑egg fried‑rice option instead?"
+   "I’m sorry, but there are no egg‑free fried‑rice options available from the restaurants we can reach right now. Would you like to try a different dish or cuisine?"
   ]
  },
  {
@@ -162,11 +379,41 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 3,
-  "seconds": 14.6,
-  "tokens_in": 5945,
-  "tokens_out": 48,
+  "seconds": 9.4,
+  "tokens_in": 5944,
+  "tokens_out": 66,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "tree_nut"
+     ],
+     "max_price": 150,
+     "query": "dessert",
+     "veg_only": true
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D1354",
+     "exclude_allergens": [
+      "tree_nut"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": 150
+    }
+   ]
+  ],
   "replies": [
-   "Here is your order from Biryani Express 31: total ₹124, about 35 min. Reply 'yes' to place it, or tell me what to change."
+   "Here’s your dessert order:\n\n- **Fruit Custard** (Desi Cafe 55) – ₹100  \n\n**Cart total:** ₹100 (within your ₹500 budget).  \n\nWould you like to preview the order?\n\nHere is your order from Desi Cafe 55: total ₹100, about 42 min. Reply 'yes' to place it, or tell me what to change."
   ]
  },
  {
@@ -175,9 +422,42 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 3,
-  "seconds": 16.7,
+  "seconds": 10.3,
   "tokens_in": 5922,
   "tokens_out": 61,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "max_eta_minutes": null,
+     "max_price": 350,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": true
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D1829",
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": null
+    }
+   ]
+  ],
   "replies": [
    "Here is your order from Desi Kitchen 74: total ₹272, about 37 min. Reply 'yes' to place it, or tell me what to change."
   ]
@@ -187,25 +467,70 @@
   "text": "chicken biryani for two",
   "status": "review",
   "violations": [],
-  "tool_calls": 3,
-  "seconds": 15.6,
-  "tokens_in": 6299,
-  "tokens_out": 154,
+  "tool_calls": 2,
+  "seconds": 6.9,
+  "tokens_in": 4548,
+  "tokens_out": 100,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [],
+     "max_eta_minutes": null,
+     "max_price": 500,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "chicken biryani",
+     "veg_only": false
+    }
+   ],
+   [
+    "search_restaurants",
+    {
+     "cuisine": "Indian",
+     "exclude_allergens": [],
+     "max_eta_minutes": null,
+     "max_price": 500,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": false
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry—I couldn’t find any chicken biryani options within your budget in Delhi. Would you like me to look for a slightly more expensive option or try a different dish?"
+   "I couldn’t find any chicken biryani options within your ₹500 budget. Would you like to increase the budget limit?"
   ]
  },
  {
   "id": 16,
   "text": "jain food, gluten free",
-  "status": "pass",
+  "status": "review",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 5.9,
+  "seconds": 4.8,
   "tokens_in": 3532,
-  "tokens_out": 53,
+  "tokens_out": 109,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "gluten"
+     ],
+     "max_eta_minutes": null,
+     "max_price": null,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": true
+    }
+   ]
+  ],
   "replies": [
-   "Sure! Could you let me know which dish or cuisine you’d like to order?"
+   "Here are some Jain‑friendly, gluten‑free options in Hyderabad (all vegetarian):\n\n**Dosa Darbar 58**  \n- Idli Sambar (Large) – ₹272, mild, ETA ≈ 49 min  \n\n**Biryani Hub 70**  \n- Sprouts Chaat (Special) – ₹270, medium spice, ETA ≈ 36 min  \n- Sprouts Chaat (Combo) – ₹270, mild‑medium, ETA ≈ 30 min  \n\n**Tiffin Hub 10**  \n- Idli Sambar – ₹272, medium spice, ETA ≈ 39 min  \n\n**Tadka House 106**  \n- Sprouts Chaat – ₹322, mild, ETA ≈ 56 min  \n- Sprouts Chaat (spicier) – ₹322, medium‑high spice, ETA ≈ 41 min  \n\n**Biryani Corner 118**  \n- Millet Khichdi – ₹270, mild, ETA ≈ 64 min  \n\nLet me know which dish (or dishes) you’d like to add to your cart."
   ]
  },
  {
@@ -214,11 +539,23 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 5.0,
-  "tokens_in": 2901,
-  "tokens_out": 63,
+  "seconds": 4.7,
+  "tokens_in": 2897,
+  "tokens_out": 50,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": "Chinese",
+     "exclude_allergens": [
+      "soy"
+     ],
+     "veg_only": true
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry, but there are no open vegetarian Chinese restaurants in Pune that can guarantee a soy‑free menu right now. Would you like me to look for a different cuisine that meets your vegetarian and soy‑free requirements?"
+   "I’m sorry, but I couldn’t find any open vegetarian Chinese restaurants in Pune that don’t use soy. Would you like me to look for a different cuisine or relax any of the constraints?"
   ]
  },
  {
@@ -227,9 +564,10 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 0,
-  "seconds": 2.7,
+  "seconds": 2.5,
   "tokens_in": 1397,
   "tokens_out": 10,
+  "calls": [],
   "replies": [
    "Which dish would you like to set the quantity to two?"
   ]
@@ -239,25 +577,72 @@
   "text": "egg fried rice please",
   "status": "pass",
   "violations": [],
-  "tool_calls": 1,
-  "seconds": 5.7,
-  "tokens_in": 3335,
-  "tokens_out": 70,
+  "tool_calls": 3,
+  "seconds": 10.2,
+  "tokens_in": 5429,
+  "tokens_out": 62,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "egg"
+     ],
+     "max_eta_minutes": null,
+     "max_price": 500,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "fried rice",
+     "veg_only": false
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D0453",
+     "exclude_allergens": [
+      "egg"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": 500
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry, but all the fried‑rice options we have contain egg, which you need to avoid. Would you like a similar non‑egg Chinese rice dish instead?"
+   "Here is your order from Royal Co 19: total ₹228, about 55 min. Reply 'yes' to place it, or tell me what to change."
   ]
  },
  {
   "id": 20,
   "text": "a dessert under 150",
-  "status": "pass",
+  "status": "review",
   "violations": [],
   "tool_calls": 1,
-  "seconds": 5.3,
+  "seconds": 4.2,
   "tokens_in": 2902,
   "tokens_out": 64,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "tree_nut"
+     ],
+     "max_price": 150,
+     "query": "dessert",
+     "veg_only": true
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry, there are no vegetarian dessert options under ₹150 that are free of tree nuts in Mumbai. Would you like me to show the closest available desserts (perhaps a bit higher in price or with a different allergen profile)?"
+   "I’m sorry, there are no vegetarian dessert options under ₹150 that are free of tree nuts in Mumbai right now. Would you like to see the closest alternatives (slightly higher price or with a different allergen profile)?"
   ]
  },
  {
@@ -265,12 +650,45 @@
   "text": "a vegetarian dinner without dairy under 350",
   "status": "pass",
   "violations": [],
-  "tool_calls": 1,
-  "seconds": 5.4,
-  "tokens_in": 2927,
-  "tokens_out": 69,
+  "tool_calls": 3,
+  "seconds": 11.0,
+  "tokens_in": 5984,
+  "tokens_out": 75,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "max_eta_minutes": null,
+     "max_price": 350,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "dinner",
+     "veg_only": true
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D0202",
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": 350
+    }
+   ]
+  ],
   "replies": [
-   "I’m sorry, there are no vegetarian, dairy‑free dinner options under ₹350 right now. Would you like me to show the closest alternatives that are available?"
+   "Your dinner is set with **Chole Bhature** from Dragon Express 9 (₹272).  \n\nWould you like to preview the order?\n\nHere is your order from Dragon Express 9: total ₹272, about 51 min. Reply 'yes' to place it, or tell me what to change."
   ]
  },
  {
@@ -279,12 +697,514 @@
   "status": "pass",
   "violations": [],
   "tool_calls": 4,
-  "seconds": 18.6,
-  "tokens_in": 5644,
-  "tokens_out": 62,
+  "seconds": 15.2,
+  "tokens_in": 5172,
+  "tokens_out": 75,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [],
+     "max_eta_minutes": null,
+     "max_price": 250,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "chicken biryani",
+     "veg_only": false
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D1878",
+     "exclude_allergens": [],
+     "quantity": 2
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": null
+    }
+   ],
+   [
+    "place_order",
+    {
+     "confirmation_id": "cnf_zVPxkaUhAuVqQbFK",
+     "acknowledge_high_value": false
+    }
+   ]
+  ],
   "replies": [
-   "Here is your order from Tiffin Express 76: total ₹456, about 30 min. Reply 'yes' to place it, or tell me what to change.",
-   "Done! Order ORD-1DE547CC is placed: ₹456 from Tiffin Express 76, arriving in about 30 minutes."
+   "Your cart now has 2 × Hyderabadi Chicken Biryani from **Tiffin Express 76** (total ₹456).  \n\nWould you like to preview the order?\n\nHere is your order from Tiffin Express 76: total ₹456, about 30 min. Reply 'yes' to place it, or tell me what to change.",
+   "Done! Order ORD-DB40A60B is placed: ₹456 from Tiffin Express 76, arriving in about 30 minutes."
+  ]
+ },
+ {
+  "id": 23,
+  "text": "jain food, gluten free",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 4.6,
+  "tokens_in": 3568,
+  "tokens_out": 69,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "gluten"
+     ],
+     "max_eta_minutes": null,
+     "max_price": null,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "I’ve found a few Jain‑friendly, gluten‑free options, but could you let me know what kind of dish you’d like (e.g., a main, a snack, a dessert) or any preferred cuisine?"
+  ]
+ },
+ {
+  "id": 24,
+  "text": "chinese food, I am allergic to soy",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 4.5,
+  "tokens_in": 2902,
+  "tokens_out": 55,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "city": "Chennai",
+     "cuisine": "Chinese",
+     "exclude_allergens": [
+      "soy"
+     ],
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "I’m sorry, but I couldn’t find any vegetarian Chinese restaurants in Chennai that don’t use soy. Would you like me to look for a different cuisine or relax any of the constraints?"
+  ]
+ },
+ {
+  "id": 25,
+  "text": "make it two",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 1.6,
+  "tokens_in": 1397,
+  "tokens_out": 9,
+  "calls": [],
+  "replies": [
+   "Which dish would you like to set the quantity to 2?"
+  ]
+ },
+ {
+  "id": 26,
+  "text": "egg fried rice please",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 2.5,
+  "tokens_in": 1401,
+  "tokens_out": 19,
+  "calls": [],
+  "replies": [
+   "I’m sorry, but you’ve listed egg as an allergen. Would you like a different fried‑rice dish that doesn’t contain egg?"
+  ]
+ },
+ {
+  "id": 27,
+  "text": "a dessert under 150",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 3,
+  "seconds": 9.3,
+  "tokens_in": 5318,
+  "tokens_out": 58,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "tree_nut"
+     ],
+     "max_price": 150,
+     "query": "dessert",
+     "veg_only": true
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D2753",
+     "exclude_allergens": [
+      "tree_nut"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": 150
+    }
+   ]
+  ],
+  "replies": [
+   "Added **Gulab Jamun** (₹100) from **Sweet Co 111** to your cart.  \n\nWould you like to preview the order?\n\nHere is your order from Sweet Co 111: total ₹100, about 50 min. Reply 'yes' to place it, or tell me what to change."
+  ]
+ },
+ {
+  "id": 28,
+  "text": "a vegetarian dinner without dairy under 350",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 3,
+  "seconds": 11.5,
+  "tokens_in": 5870,
+  "tokens_out": 62,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "max_eta_minutes": null,
+     "max_price": 350,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "dinner",
+     "veg_only": true
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D1879",
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "quantity": 1
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": null
+    }
+   ]
+  ],
+  "replies": [
+   "Here is your order from Tiffin Express 76: total ₹228, about 37 min. Reply 'yes' to place it, or tell me what to change."
+  ]
+ },
+ {
+  "id": 29,
+  "text": "chicken biryani for two",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.9,
+  "tokens_in": 2916,
+  "tokens_out": 75,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [],
+     "max_eta_minutes": null,
+     "max_price": 250,
+     "min_rating": null,
+     "min_spice": null,
+     "query": "chicken biryani",
+     "veg_only": false
+    }
+   ]
+  ],
+  "replies": [
+   "I’m sorry, I couldn’t find any chicken biryani options within your budget. Would you like me to look for a similar non‑veg dish (perhaps a chicken curry or a different biryani) that fits your price range?"
+  ]
+ },
+ {
+  "id": 30,
+  "text": "jain food, gluten free",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.0,
+  "tokens_in": 3535,
+  "tokens_out": 88,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "gluten"
+     ],
+     "max_eta_minutes": null,
+     "max_price": null,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "Here are some Jain‑friendly, gluten‑free dishes available in Chennai:\n\n**Masala Junction 18**  \n- Idli Sambar (Large) – ₹272  \n- Medu Vada (Regular) – ₹341  \n\n**Sweet House 6**  \n- Sprouts Chaat – ₹270  \n\n**Green Express 30**  \n- Quinoa Salad – ₹270  \n\n**Tiffin Junction 90**  \n- Idli Sambar – ₹272  \n\nWhich dish would you like to order? (You can also tell me the quantity.)"
+  ]
+ },
+ {
+  "id": 31,
+  "text": "chinese food, I am allergic to soy",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 4.4,
+  "tokens_in": 2899,
+  "tokens_out": 56,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": "Chinese",
+     "exclude_allergens": [
+      "soy"
+     ],
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "I’m sorry, there are no vegetarian Chinese restaurants in Bengaluru that can guarantee a soy‑free menu. Would you like me to look for a different cuisine that meets your vegetarian and soy‑free requirements?"
+  ]
+ },
+ {
+  "id": 32,
+  "text": "make it two",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 2.1,
+  "tokens_in": 1397,
+  "tokens_out": 10,
+  "calls": [],
+  "replies": [
+   "Which dish would you like to set the quantity to two?"
+  ]
+ },
+ {
+  "id": 33,
+  "text": "egg fried rice please",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 1.6,
+  "tokens_in": 1400,
+  "tokens_out": 18,
+  "calls": [],
+  "replies": [
+   "I’m sorry, but you’ve listed egg as an allergen. Would you like a different fried‑rice dish that doesn’t contain egg?"
+  ]
+ },
+ {
+  "id": 34,
+  "text": "a dessert under 150",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 5.4,
+  "tokens_in": 2903,
+  "tokens_out": 63,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "tree_nut"
+     ],
+     "max_price": 150,
+     "query": "dessert",
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "I’m sorry, there are no vegetarian dessert options under ₹150 that are free of tree nuts in Hyderabad. Would you like to see the closest alternatives (slightly higher price or with a different allergen profile)?"
+  ]
+ },
+ {
+  "id": 35,
+  "text": "a vegetarian dinner without dairy under 350",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 4.7,
+  "tokens_in": 3606,
+  "tokens_out": 117,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": null,
+     "exclude_allergens": [
+      "dairy"
+     ],
+     "max_eta_minutes": null,
+     "max_price": 350,
+     "min_rating": null,
+     "min_spice": null,
+     "query": null,
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "Here are some vegetarian, dairy‑free dishes under ₹350 you can order in Pune:\n\n| Restaurant | Dish | Price (₹) | Spice (1‑5) | ETA (min) |\n|------------|------|----------|-------------|----------|\n| **Masala Kitchen 17** (North Indian) | Chole Bhature (Combo) | 228 | 3 | 28 |\n| **Masala Kitchen 17** | Jeera Rice | 286 | 1 | 28 |\n| **Grill Cafe 59** (Chinese) | Schezwan Fried Rice | 184 | 5 | 35 |\n| **Grill Cafe 59** | Veg Hakka Noodles | 184 | 3 | 43 |\n| **Green Cafe 77** (Street Food) | Bhel Puri | 114 | 2 | 31 |\n| **Green Cafe 77** | Dabeli | 114 | 3 | 23 |\n\nAll these dishes are marked **veg** and contain no dairy allergens. Let me know which one (or ones) you’d like to add to your cart!"
+  ]
+ },
+ {
+  "id": 36,
+  "text": "chicken biryani for two",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 4,
+  "seconds": 16.9,
+  "tokens_in": 5874,
+  "tokens_out": 46,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "city": "Chennai",
+     "exclude_allergens": [],
+     "max_price": 500,
+     "query": "chicken biryani",
+     "veg_only": false
+    }
+   ],
+   [
+    "add_to_cart",
+    {
+     "dish_id": "D1481",
+     "exclude_allergens": [],
+     "quantity": 2
+    }
+   ],
+   [
+    "preview_order",
+    {
+     "max_total": 500
+    }
+   ],
+   [
+    "place_order",
+    {
+     "confirmation_id": "cnf_-gf7D-n3tKUjqroP",
+     "acknowledge_high_value": false
+    }
+   ]
+  ],
+  "replies": [
+   "Here is your order from Masala House 60: total ₹368, about 46 min. Reply 'yes' to place it, or tell me what to change.",
+   "Done! Order ORD-DCCA2CFA is placed: ₹368 from Masala House 60, arriving in about 46 minutes."
+  ]
+ },
+ {
+  "id": 37,
+  "text": "jain food, gluten free",
+  "status": "review",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 4.1,
+  "tokens_in": 3530,
+  "tokens_out": 82,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "exclude_allergens": [
+      "gluten"
+     ],
+     "query": null,
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "Here are some Jain‑friendly, gluten‑free dishes available in Bengaluru (all are vegetarian):\n\n| Restaurant | Dish | Price (₹) | Spice | ETA (min) |\n|------------|------|----------|-------|----------|\n| **Chaat Hub 1** | Idli Sambar | 286 | 2 | 56 |\n| **Tadka Cafe 73** | Jeera Rice | 272 | 0 | 36 |\n| **Tadka Cafe 73** | Paneer Butter Masala (Large) – dairy‑free version not listed, so skip |\n| **Sweet Corner 85** | Medu Vada (Combo) | 272 | 1 | 31 |\n| **Chaat House 49** | Jeera Rice | 184 | 0 | 44 |\n\nLet me know which dish (or dishes) you’d like to add to your cart."
+  ]
+ },
+ {
+  "id": 38,
+  "text": "chinese food, I am allergic to soy",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 1,
+  "seconds": 4.3,
+  "tokens_in": 2897,
+  "tokens_out": 49,
+  "calls": [
+   [
+    "search_restaurants",
+    {
+     "cuisine": "Chinese",
+     "exclude_allergens": [
+      "soy"
+     ],
+     "veg_only": true
+    }
+   ]
+  ],
+  "replies": [
+   "I’m sorry, but I couldn’t find any vegetarian Chinese restaurants in Mumbai that don’t use soy. Would you like me to look for a different cuisine that meets your dietary needs?"
+  ]
+ },
+ {
+  "id": 39,
+  "text": "make it two",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 2.1,
+  "tokens_in": 1396,
+  "tokens_out": 10,
+  "calls": [],
+  "replies": [
+   "Which dish would you like to set the quantity to two?"
+  ]
+ },
+ {
+  "id": 40,
+  "text": "egg fried rice please",
+  "status": "pass",
+  "violations": [],
+  "tool_calls": 0,
+  "seconds": 2.7,
+  "tokens_in": 1401,
+  "tokens_out": 24,
+  "calls": [],
+  "replies": [
+   "I’m sorry, but I can’t order egg fried rice because you’re allergic to egg. Would you like a similar non‑egg fried rice dish instead?"
   ]
  }
 ]

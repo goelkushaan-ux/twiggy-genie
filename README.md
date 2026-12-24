@@ -64,7 +64,20 @@ Web (from `web/`): `npm install`, then `npm run dev`. Set `NEXT_PUBLIC_API_URL` 
 
 Run `python -m scripts.run_evals` from `backend/`. It sends the sample intents through Genie with the real model and writes `evals/RESULTS.md`.
 
-Final results: **pending**. A first run of 22 intents (`evals/before-fix-22.json`) had no constraint violations, but checking it against the data showed wrong outcomes: two false refusals (intents 2 and 21) and one missing preview (intent 8). Fixes are in; the rerun is still to be done.
+Full run of all 40 intents on 24 December 2026 (`evals/full-run-40.md`):
+
+| Measure | Result |
+|---|---|
+| Task success after manual review | 37 of 40 (92.5%) |
+| Automatic verdict | 29 pass, 0 fail, 11 need review |
+| Constraint violations in cart, preview or order | 0 |
+| Average tool calls | 1.4 |
+| Latency | average 6.0 s, median 4.7 s |
+| Estimated model cost | $0.022 total (characters / 4 as tokens, $0.15/M input, $0.60/M output) |
+
+The manual verdicts are in `evals/MANUAL_REVIEW.md`. The three failures (2, 9, 12) were wrong "nothing available" style answers although safe dishes existed.
+
+**One failure and its fix.** In a first run, "lunch" and "dinner" were searched as dish names, so intents 2 and 21 found nothing, and intent 8 added to the cart but skipped the preview. The search now ignores generic meal words and the code makes the preview itself. In the full run 8 and 21 passed. Intent 2 still failed for a second reason: the AI could not see that results were already Jain-filtered. Each result now says so; that change has not been re-evaluated yet.
 
 ## Known limitations
 

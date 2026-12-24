@@ -46,13 +46,17 @@ Rules:
 KEEP_TURNS = 2  # tool results older than this many customer messages are dropped from what the AI sees
 
 
+# The AI does not see diet flags such as jain_friendly, so tell it the filtering is already done.
+FILTERED = "Every dish here already fits this customer's diet and allergies."
+
+
 def llm_view(name: str, data: dict) -> dict:
     """A smaller copy of a tool result for the AI. The screen still gets the full result."""
     if name == "search_restaurants":
         restaurants = [shrink_restaurant(r, 3) for r in data.get("restaurants", [])[:5]]
-        return {"restaurants": restaurants}
+        return {"note": FILTERED, "restaurants": restaurants}
     if name == "get_menu":
-        return shrink_restaurant(data, 12)
+        return {"note": FILTERED, **shrink_restaurant(data, 12)}
     return data
 
 
