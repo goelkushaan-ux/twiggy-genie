@@ -9,7 +9,7 @@ from app.services.policy import is_safe
 MINUTES_PER_KM = 3  # assumption: 20 km/h in city traffic
 # Words that say nothing about which dish: no dish is called "lunch".
 GENERIC_WORDS = {"food", "meal", "breakfast", "lunch", "dinner", "snack", "something",
-                 "light", "veg", "vegetarian", "jain"}
+                 "light", "veg", "vegetarian", "jain", "snacks", "meals", "any", "dish", "dishes", "item", "items"}
 
 
 def distance_km(lat1, lng1, lat2, lng2) -> float:

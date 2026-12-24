@@ -11,6 +11,14 @@ type Line = { who: "you" | "genie" | "tool" | "error"; text: string };
 const bold = (text: string) =>
   text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
 
+// Friendly names for the agent's steps; the exact tool call is one click away.
+const STEP: Record<string, string> = {
+  search_restaurants: "Searched restaurants", get_menu: "Read the menu", add_to_cart: "Added to cart",
+  update_cart_item: "Changed the cart", clear_cart: "Emptied the cart", view_cart: "Checked the cart",
+  preview_order: "Prepared your preview", place_order: "Placed the order", track_order: "Checked the order",
+  cancel_order: "Cancelled the order",
+};
+
 export default function Page() {
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -88,9 +96,9 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
     else if (e.type === "tool_call") {
       const args = Object.fromEntries(Object.entries(e.args ?? {}).filter(([k, v]) =>
         k !== "confirmation_id" && v !== null && !(Array.isArray(v) && !v.length)));
-      add("tool", `→ ${e.name} ${JSON.stringify(args)}`);
+      add("tool", `${STEP[e.name] ?? e.name}|${e.name} ${JSON.stringify(args)}`);
     }
-    else if (e.type === "tool_result") add("tool", `${e.ok ? "✓" : "✗"} ${e.name}${e.ok ? "" : " " + JSON.stringify(e.error ?? "")}`);
+    else if (e.type === "tool_result" && !e.ok) add("tool", `A step did not work|${e.name} ${JSON.stringify(e.error ?? "")}`);
     else if (e.type === "cart") setCart(e.cart);
     else if (e.type === "preview") setPreview(e.preview);
     else if (e.type === "error") add("error", e.message);
@@ -122,7 +130,9 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
         </header>
         <div className="lines">
           {!lines.length && <p className="muted">Try: something spicy under ₹300 in 30 minutes</p>}
-          {lines.map((l, i) => <div key={i} className={l.who}>{bold(l.text)}</div>)}
+          {lines.map((l, i) => l.who === "tool"
+            ? <details key={i} className="tool"><summary>{l.text.split("|")[0]}</summary>{l.text.slice(l.text.indexOf("|") + 1)}</details>
+            : <div key={i} className={l.who}>{bold(l.text)}</div>)}
           {busy && <p className="muted">Genie is working…</p>}
           {preview && <div className="preview">
             <b>{preview.restaurant_name}</b>
