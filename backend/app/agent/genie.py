@@ -223,9 +223,9 @@ class Genie:
         else:
             args = dict(args)
             if name == "preview_order":
-                limit = args.pop("max_total", None)
-                if limit is not None and limit == chat.stated_budget:  # only a limit the customer wrote
-                    args["max_total"] = limit
+                args.pop("max_total", None)  # AI ka number ignore
+                if chat.stated_budget is not None:
+                    args["max_total"] = chat.stated_budget
             ok, data = call_tool(user_id, name, args)
         events.append({"type": "tool_result", "name": name, "ok": ok,
                        **({"error": data["error"]} if not ok else {})})
@@ -252,6 +252,7 @@ class Genie:
         yield from events
         chat.pending = None
         if ok:
+            chat.stated_budget = None
             reply = (f"Done! Order {data['order_id']} is placed: {_money(data['total'])} from "
                      f"{data['restaurant_name']}, arriving in about {data['eta_minutes']} minutes.")
             yield {"type": "order", "order": data}

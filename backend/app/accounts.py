@@ -1,3 +1,4 @@
+
 """Sign up, log in and the customer's profile (M1)."""
 import re
 
@@ -20,8 +21,10 @@ router = APIRouter(prefix="/api")
 
 # Argon2 is made for passwords: deliberately slow, and salted so equal passwords look different.
 hasher = PasswordHasher()
+
 # Checked when an email is unknown, so a wrong email takes as long as a wrong password.
 DUMMY_HASH = hasher.hash("no-such-user")
+
 MAX_KM_FROM_CITY = 50
 
 
@@ -58,58 +61,98 @@ class Signup(Login, FullProfile):
 def city_centre(session: Session, city_name: str):
     """(city as spelled in the dataset, lat, lng): the average position of its restaurants."""
     city, lat, lng = session.execute(
-        select(func.min(Restaurant.city), func.avg(Restaurant.lat), func.avg(Restaurant.lng))
-        .where(func.lower(Restaurant.city) == city_name.strip().lower())
+        select(
+            func.min(Restaurant.city),
+            func.avg(Restaurant.lat),
+            func.avg(Restaurant.lng)
+        ).where(func.lower(Restaurant.city) == city_name.strip().lower())
     ).one()
+
     if city is None:
         raise HTTPException(422, f"unsupported city: {city_name}")
+
     return city, lat, lng
 
 
 def profile_columns(session: Session, profile: FullProfile) -> dict:
     """Turn a validated request into User columns."""
     city, lat, lng = city_centre(session, profile.city)
+
     if profile.lat is not None:
         # The ETA uses these, so they must belong to the chosen city.
         if distance_km(lat, lng, profile.lat, profile.lng) > MAX_KM_FROM_CITY:
             raise HTTPException(422, f"that location is not in {city}")
+
         lat, lng = profile.lat, profile.lng
-    return {"diet": profile.diet, "allergens": profile.allergens, "budget": profile.budget,
-            "address": profile.address, "city": city, "lat": lat, "lng": lng}
+
+    return {
+        "diet": profile.diet,
+        "allergens": profile.allergens,
+        "budget": profile.budget,
+        "address": profile.address,
+        "city": city,
+        "lat": lat,
+        "lng": lng
+    }
 
 
 def profile_view(user: User) -> dict:
     # Listed one by one, so password_hash can never leak by accident.
-    return {"email": user.email, "diet": user.diet, "allergens": user.allergens, "city": user.city,
-            "address": user.address, "lat": user.lat, "lng": user.lng, "budget": user.budget}
+    return {
+        "email": user.email,
+        "diet": user.diet,
+        "allergens": user.allergens,
+        "city": user.city,
+        "address": user.address,
+        "lat": user.lat,
+        "lng": user.lng,
+        "budget": user.budget
+    }
 
 
 @router.post("/auth/signup", status_code=201)
 def signup(body: Signup, session: Session = Depends(get_session)):
-    user = User(email=body.email, password_hash=hasher.hash(body.password),
-                **profile_columns(session, body))
+    user = User(
+        email=body.email,
+        password_hash=hasher.hash(body.password),
+        **profile_columns(session, body)
+    )
+
     session.add(user)
+
     try:
-        session.flush()  # the database's unique rule on email catches duplicates, even simultaneous ones
+        session.flush()
     except IntegrityError:
         raise HTTPException(409, "an account with this email already exists")
+
     session.add(Cart(user_id=user.id, extra_allergens=[]))
+
     token = create_token(session, user)
     session.commit()
+
     return {"token": token}
 
 
 @router.post("/auth/login")
 def login(body: Login, session: Session = Depends(get_session)):
-    user = session.scalars(select(User).where(User.email == body.email)).first()
+    user = session.scalars(
+        select(User).where(User.email == body.email)
+    ).first()
+
     try:
-        hasher.verify(user.password_hash if user else DUMMY_HASH, body.password)
+        hasher.verify(
+            user.password_hash if user else DUMMY_HASH,
+            body.password
+        )
     except VerifyMismatchError:
         user = None
-    if user is None:  # one message for both cases: do not reveal which emails exist
+
+    if user is None:
         raise HTTPException(401, "wrong email or password")
+
     token = create_token(session, user)
     session.commit()
+
     return {"token": token}
 
 
@@ -119,15 +162,30 @@ def get_profile(user: User = Depends(current_user)):
 
 
 @router.put("/profile")
-def update_profile(body: FullProfile, user: User = Depends(current_user),
-                   session: Session = Depends(get_session)):
+def update_profile(
+    body: FullProfile,
+    user: User = Depends(current_user),
+    session: Session = Depends(get_session)
+):
     columns = profile_columns(session, body)
-    cart = carts.locked_cart(session, user)  # no cart change or order can run in between
-    if columns["city"] != user.city:  # those dishes cannot be delivered to the new city
-        session.execute(delete(CartItem).where(CartItem.cart_id == cart.id))
+
+    # No cart change or order can run in between.
+    cart = carts.locked_cart(session, user)
+
+    if columns["city"] != user.city:
+        # Old dishes cannot be delivered to the new city.
+        session.execute(
+            delete(CartItem).where(CartItem.cart_id == cart.id)
+        )
         cart.restaurant_id = None
+
     for name, value in columns.items():
         setattr(user, name, value)
-    cart.version += 1  # any waiting preview is now stale: diet, address or budget may differ
+
+    # Any waiting preview is now stale:
+    # diet, address, budget or location may have changed.
+    cart.version += 1
+
     session.commit()
+
     return profile_view(user)
