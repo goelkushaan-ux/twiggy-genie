@@ -107,6 +107,8 @@ def place_order(
     confirmation_id: str,
     acknowledge_high_value: bool = False
 ) -> dict:
+        # Same lock order as preview_order (cart first), so they cannot deadlock.
+    cart = carts.locked_cart(session, user)
 
     # Lock confirmation so simultaneous requests cannot use it twice.
     confirmation = session.scalars(
@@ -135,9 +137,6 @@ def place_order(
             "CONFIRMATION_EXPIRED",
             "the preview expired; call preview_order again"
         )
-
-    # Lock the cart before validating it.
-    cart = carts.locked_cart(session, user)
 
     if cart.version != confirmation.cart_version:
         raise ServiceError(

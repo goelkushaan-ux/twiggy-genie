@@ -167,3 +167,16 @@ def test_budget_change_after_preview_is_rejected():
 
     assert placed.status_code == 409
     assert placed.json()["code"] == "CART_CHANGED"
+
+def test_logout_revokes_the_token():
+    _, created = new_account()
+    headers = bearer(created)
+    assert client.post("/api/auth/logout", headers=headers).status_code == 204
+    assert client.get("/api/profile", headers=headers).status_code == 401
+
+
+def test_repeated_wrong_passwords_are_slowed_down():
+    body, _ = new_account()
+    wrong = {"email": body["email"], "password": "wrong-password"}
+    codes = [client.post("/api/auth/login", json=wrong).status_code for _ in range(6)]
+    assert codes == [401] * 5 + [429]

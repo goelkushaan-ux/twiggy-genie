@@ -5,14 +5,16 @@ import re
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api import current_user, get_session
-from app.auth import create_token
-from app.models import Cart, CartItem, Restaurant, User
+from app import login_limit
+from app.api import bearer, current_user, get_session
+from app.auth import create_token, hash_token
+from app.models import ApiToken, Cart, CartItem, Restaurant, User
 from app.profile import ProfileIn
 from app.services import cart as carts
 from app.services.search import distance_km
@@ -135,6 +137,9 @@ def signup(body: Signup, session: Session = Depends(get_session)):
 
 @router.post("/auth/login")
 def login(body: Login, session: Session = Depends(get_session)):
+    if login_limit.is_blocked(body.email):
+        raise HTTPException(429, "too many wrong attempts; try again in a few minutes")
+
     user = session.scalars(
         select(User).where(User.email == body.email)
     ).first()
@@ -148,12 +153,22 @@ def login(body: Login, session: Session = Depends(get_session)):
         user = None
 
     if user is None:
+        login_limit.record_failure(body.email)
         raise HTTPException(401, "wrong email or password")
 
+    login_limit.reset(body.email)
     token = create_token(session, user)
     session.commit()
 
     return {"token": token}
+
+
+@router.post("/auth/logout", status_code=204)
+def logout(credentials: HTTPAuthorizationCredentials = Depends(bearer),
+           user: User = Depends(current_user), session: Session = Depends(get_session)):
+    """Revokes only the token used for this request."""
+    session.execute(delete(ApiToken).where(ApiToken.token_hash == hash_token(credentials.credentials)))
+    session.commit()
 
 
 @router.get("/profile")
