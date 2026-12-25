@@ -214,6 +214,11 @@ class Genie:
         yield from events
         if ok:
             yield from self._ask_to_confirm(chat, data, history, gap="\n\n")
+        elif data["error"].startswith("BUDGET_EXCEEDED"):
+            reply = ("This cart is above your budget, so there is nothing to confirm yet. "
+                     "Change the cart, or give me a higher limit such as 'budget 600'.")
+            history.append({"role": "assistant", "text": reply})
+            yield {"type": "text", "delta": "\n\n" + reply}
 
     def _run(self, chat, user_id, name, args, source):
         """One guarded tool call. Returns (ok, data, events for the screen)."""
