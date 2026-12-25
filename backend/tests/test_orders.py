@@ -160,3 +160,4 @@ def test_cancelling_is_refused_once_the_rider_has_the_food(monkeypatch):
     monkeypatch.setattr(orders, "SIM_SPEED", 1)
     assert client.get(f"/api/orders/{oid}", headers=h).json()["status"] == "DELIVERED"
     assert code(client.post(f"/api/orders/{oid}/cancel", headers=h)) == "NOT_CANCELLABLE"
+

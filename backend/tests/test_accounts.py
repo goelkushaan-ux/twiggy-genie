@@ -102,3 +102,68 @@ def test_order_list_shows_only_my_own_orders():
                         json={"confirmation_id": preview["confirmation_id"]}).json()
     assert [o["order_id"] for o in client.get("/api/orders", headers=headers).json()] == [order["order_id"]]
     assert client.get("/api/orders", headers=bearer(b)).json() == []
+
+def test_address_change_after_preview_is_rejected():
+    body, created = new_account()
+    headers = bearer(created)
+
+    dish_id = cheapest_dish(headers)
+    assert client.post(
+        "/api/cart/items",
+        headers=headers,
+        json={"dish_id": dish_id}
+    ).status_code == 200
+
+    preview = client.post(
+        "/api/orders/preview",
+        headers=headers,
+        json={}
+    ).json()
+
+    client.put(
+        "/api/profile",
+        headers=headers,
+        json=profile(body, address="New Test Address")
+    )
+
+    placed = client.post(
+        "/api/orders",
+        headers=headers,
+        json={"confirmation_id": preview["confirmation_id"]}
+    )
+
+    assert placed.status_code == 409
+    assert placed.json()["code"] == "CART_CHANGED"
+
+
+def test_budget_change_after_preview_is_rejected():
+    body, created = new_account()
+    headers = bearer(created)
+
+    dish_id = cheapest_dish(headers)
+    assert client.post(
+        "/api/cart/items",
+        headers=headers,
+        json={"dish_id": dish_id}
+    ).status_code == 200
+
+    preview = client.post(
+        "/api/orders/preview",
+        headers=headers,
+        json={}
+    ).json()
+
+    client.put(
+        "/api/profile",
+        headers=headers,
+        json=profile(body, budget=700)
+    )
+
+    placed = client.post(
+        "/api/orders",
+        headers=headers,
+        json={"confirmation_id": preview["confirmation_id"]}
+    )
+
+    assert placed.status_code == 409
+    assert placed.json()["code"] == "CART_CHANGED"
