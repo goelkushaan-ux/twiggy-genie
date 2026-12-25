@@ -138,6 +138,12 @@ def track_order(order_id: str) -> schemas.Order:
 def cancel_order(order_id: str) -> schemas.Order:
     return run(lambda s, u: schemas.Order.model_validate(orders.cancel_order(s, u, order_id)))
 
+@mcp.tool(description="List the customer's latest orders with their current statuses.")
+def list_orders() -> list[schemas.Order]:
+    return run(lambda s, u: [
+        schemas.Order.model_validate(order)
+        for order in orders.list_orders(s, u)
+    ])
 
 class BearerAuth:
     """Every MCP request must carry 'Authorization: Bearer <token>'. The token picks the user."""
