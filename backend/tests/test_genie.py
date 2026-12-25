@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.agent import genie as genie_module
 from app.agent.genie import Genie, age_history, llm_view
-from app.agent.guards import extract_allergens, extract_budget, extract_diet, is_no, is_yes
+from app.agent.guards import extract_allergens, extract_budget, extract_diet, is_checkout, is_no, is_yes
 from app.agent.llm import Event, LLMUnavailable
 from app.db import engine
 from app.models import Cart, ChatSession, Dish, Order, Restaurant, User
@@ -273,7 +273,7 @@ def test_ai_is_told_about_items_added_with_buttons():
             yield from super().stream(system, history, tools)
 
     ai = Spy([("text", "ok")])
-    chat(ai, uid, "place my order")
+    chat(ai, uid, "what did I pick?")
     assert dish.id in ai.system
 
 
@@ -288,3 +288,35 @@ def test_ai_is_told_about_items_added_with_buttons():
 ])
 def test_allergy_phrasings(text, expected):
     assert extract_allergens(text) == expected
+
+
+def put_in_cart(user_id, dish_id):
+    with Session(engine) as s:
+        carts.add_to_cart(s, s.get(User, user_id), dish_id)
+
+
+def test_checkout_previews_the_cart_without_asking_the_ai():
+    uid = make_user()
+    put_in_cart(uid, next(d for d in pune_dishes() if d.price < 500).id)
+    events, _ = chat(ScriptedAI(), uid, "order place karo")  # an empty script: the AI must not be called
+    assert "preview" in types(events) and orders_of(uid) == 0
+
+
+def test_checkout_with_a_typed_allergy_refuses_an_unsafe_cart():
+    uid = make_user()
+    put_in_cart(uid, next(d for d in pune_dishes() if "dairy" in d.allergens and d.price < 500).id)
+    events, _ = chat(ScriptedAI(), uid, "mujhe dairy se allergy hai. Place my order")
+    assert "preview" not in types(events) and "allergy" in says(events)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Place my order", True),
+    ("checkout please", True),
+    ("I am vegetarian. order kar do", True),
+    ("don't place my order", False),
+    ("add a coke. place my order", False),
+    ("place my order for two biryanis", False),
+    ("no onion, add one more naan. checkout", False),
+])
+def test_only_plain_checkout_messages_skip_the_ai(text, expected):
+    assert is_checkout(text) is expected

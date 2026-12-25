@@ -20,6 +20,22 @@ def is_no(text: str) -> bool:
     return normalise(text) in NO
 
 
+_CHECKOUT = re.compile(
+    r"(?:(?:please|pls|ab|bas|now) )?(?:(?:place (?:(?:my|the) )?order)|check ?out|"
+    r"(?:(?:mera|my) )?order (?:place )?(?:kar ?do|karo|kar dijiye))(?: (?:now|please|pls))?")
+_CHANGE = re.compile(r"\b(?:add|get|want|order|remove|make|swap|change|replace|chahiye|daal\w*|hata\w*|badal\w*)\b", re.I)
+
+
+def is_checkout(text: str) -> bool:
+    """The message only asks to order what is in the cart, at most after stating an allergy or diet.
+
+    Anything that could also change the cart is left to the AI."""
+    parts = [p for p in re.split(r"[.!?;\n।]+", text) if p.strip()]
+    if not parts or not _CHECKOUT.fullmatch(normalise(parts[-1])):
+        return False
+    return all((extract_allergens(p) or extract_diet(p)) and not _CHANGE.search(p) for p in parts[:-1])
+
+
 _AFTER = r"(?!\d)(?!\s*(?:min|mins|minute|minutes|hr|hrs|hour|hours|km|%|people|persons))"
 _BEFORE = re.compile(
     r"(?:₹|rs\.?|inr|rupees?|under|below|within|upto|up to|budget(?:\s+(?:is|of|to))?|max(?:imum)?|limit(?:\s+of)?)"
