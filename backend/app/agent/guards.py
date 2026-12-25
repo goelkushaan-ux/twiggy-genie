@@ -36,13 +36,14 @@ def extract_budget(text: str) -> int | None:
     return value if value > 0 else None
 
 
-_WORD = r"(?:peanuts?|dairy|milk|gluten|soya?|tree[ _-]?nuts?|nuts?|eggs?|shellfish)"
+_WORD = r"(?:peanuts?|dairy|milk|lactose|gluten|soya?|tree[ _-]?nuts?|nuts?|eggs?|shellfish)"
 _LIST = rf"{_WORD}(?:(?:\s*,\s*|\s+(?:and|or|aur)\s+){_WORD})*"
 _AVOID = [re.compile(p, re.I) for p in (
-    rf"\b(?:no|without|avoid|bina|allergic\s+to|allergy\s+to)\s+(?:any\s+)?({_LIST})\b",
-    rf"\b({_LIST})(?:[\s-]+free\b|\s+allerg(?:y|ic)\b|\s+(?:nahi|nahin|mat)\b)",
+    rf"\b(?:no|without|avoid|bina|allergic\s+to|allergy\s+to|"
+    rf"(?:can[’']?t|cannot|can\s+not|don[’']?t|do\s+not)\s+(?:eat|have|add|take))\s+(?:any\s+)?({_LIST})\b",
+    rf"\b({_LIST})(?:[\s-]+(?:free|intolerant|intolerance)\b|(?:\s+se)?\s+allerg(?:y|ic)\b|\s+(?:nahi|nahin|mat)\b)",
 )]
-_NAMES = {"peanut": ["peanut"], "dairy": ["dairy"], "milk": ["dairy"], "gluten": ["gluten"],
+_NAMES = {"peanut": ["peanut"], "dairy": ["dairy"], "milk": ["dairy"], "lactose": ["dairy"], "gluten": ["gluten"],
           "soy": ["soy"], "soya": ["soy"], "treenut": ["tree_nut"], "nut": ["peanut", "tree_nut"],
           "egg": ["egg"], "shellfish": ["shellfish"]}
 

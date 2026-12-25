@@ -275,3 +275,16 @@ def test_ai_is_told_about_items_added_with_buttons():
     ai = Spy([("text", "ok")])
     chat(ai, uid, "place my order")
     assert dish.id in ai.system
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("mujhe peanut se allergy hai", {"peanut"}),
+    ("mujhe peanuts se allergic hoon", {"peanut"}),
+    ("I am lactose intolerant", {"dairy"}),
+    ("I cannot eat gluten", {"gluten"}),
+    ("I can't eat eggs or soy", {"egg", "soy"}),
+    ("do not add peanuts", {"peanut"}),
+    ("add peanut chikki", set()),
+])
+def test_allergy_phrasings(text, expected):
+    assert extract_allergens(text) == expected
