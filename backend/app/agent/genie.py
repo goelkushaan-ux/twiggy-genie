@@ -232,6 +232,9 @@ class Genie:
                 if chat.stated_budget is not None:
                     args["max_total"] = chat.stated_budget
             ok, data = call_tool(user_id, name, args)
+            if ok and "over_budget" in data and chat.stated_budget is not None:
+                data = {**data, "budget": chat.stated_budget,
+                        "over_budget": data["total"] > chat.stated_budget}
         events.append({"type": "tool_result", "name": name, "ok": ok,
                        **({"error": data["error"]} if not ok else {})})
         if ok and name in ("add_to_cart", "update_cart_item", "clear_cart", "view_cart"):
