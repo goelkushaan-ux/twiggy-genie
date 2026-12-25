@@ -2,6 +2,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { call, readEvents } from "./api";
 import { Orders, Profile } from "./panels";
+import { Explore } from "./explore";
+import { Cart } from "./cart";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune", "Chennai"];
 const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
@@ -39,7 +41,12 @@ export default function Page() {
     setToken(t);
   };
   if (!ready) return null;
-  return token ? <Chat token={token} logout={() => save(null)} /> : <Auth onToken={save} />;
+  // Revoke the token on the server, then forget it here even if that request fails.
+  const logout = async () => {
+    try { await call("/api/auth/logout", token, undefined, "POST"); } catch { /* offline or already expired */ }
+    save(null);
+  };
+  return token ? <Chat token={token} logout={logout} /> : <Auth onToken={save} />;
 }
 
 function Auth({ onToken }: { onToken: (t: string) => void }) {
@@ -64,7 +71,7 @@ function Auth({ onToken }: { onToken: (t: string) => void }) {
 
   return (
     <form className="auth" onSubmit={submit}>
-      <h1>🍽️ Twiggy Genie</h1>
+      <h1>Twiggy Genie</h1>
       <p className="muted">Tell me what you feel like eating.</p>
       <input name="email" type="email" placeholder="Email" required />
       <input name="password" type="password" placeholder="Password" minLength={signup ? 8 : 1} required />
@@ -91,7 +98,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   const [session, setSession] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [view, setView] = useState("explore");
   const [diet, setDiet] = useState("");
   const [restored, setRestored] = useState(false);
 
@@ -155,16 +162,34 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
     setBusy(false);
   }
 
+  const count = cart?.items?.reduce((n: number, i: any) => n + i.quantity, 0) ?? 0;
+  async function emptyCart() {
+    try { setCart(await (await call("/api/cart", token, undefined, "DELETE")).json()); setPreview(null); }
+    catch (err: any) { add("error", err.message); }
+  }
+
   return (
-    <main>
-      <section className="chat">
+    <main data-view={view}>
+      <nav>
+        <h1>Twiggy Genie</h1>
+        {[["explore", "Explore"], ["favourites", "Favourites"], ["chat", "Genie"], ["cart", "Cart"], ["orders", "Orders"], ["profile", "Profile"]].map(([id, label]) =>
+          <button key={id} className={id === "chat" ? "tab chat-tab" : "tab"} aria-current={view === id ? "page" : undefined}
+            onClick={() => setView(id)}>{label}{id === "cart" && count > 0 ? ` (${count})` : ""}</button>)}
+        <button className="tab out" onClick={logout}>Log out</button>
+      </nav>
+      <section className="centre">
+        {(view === "explore" || view === "favourites" || view === "chat") && <Explore onlyFaves={view === "favourites"} token={token} onCart={() => { setPreview(null); loadCart(); }} />}
+        {view === "orders" && <div className="page"><Orders token={token} refresh={busy} /></div>}
+        {view === "profile" && <div className="page"><Profile token={token} onSaved={() => { setPreview(null); loadCart(); loadDiet(); }} /></div>}
+        {view === "cart" && <div className="page bill">
+          <Cart token={token} cart={cart} onEmpty={emptyCart} onChanged={() => { setPreview(null); loadCart(); }}
+            onPlaced={() => { setPreview(null); loadCart(); setView("orders"); }} />
+        </div>}
+      </section>
+      <aside className="chat">
         <header>
-          <h1>🍽️ Twiggy Genie</h1>
-          <span>
-            <button className="link" disabled={busy} onClick={() => { setSession(null); setLines([]); setPreview(null); }}>New chat</button>
-            <button className="link" onClick={() => setEditing(!editing)}>{editing ? "Close profile" : "Profile"}</button>
-            <button className="link" onClick={logout}>Log out</button>
-          </span>
+          <h2>Ask Genie</h2>
+          <button className="ghost" disabled={busy} onClick={() => { setSession(null); setLines([]); setPreview(null); }}>New chat</button>
         </header>
         <div className="lines">
           {!lines.length && <>
@@ -191,18 +216,6 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           <input value={input} onChange={e => setInput(e.target.value)} placeholder="What would you like?" maxLength={2000} />
           <button disabled={busy}>Send</button>
         </form>
-      </section>
-      <aside>
-        {editing && <Profile token={token} onSaved={() => { setPreview(null); loadCart(); loadDiet(); }} />}
-        <h2>🛒 Cart</h2>
-        {!cart?.items?.length ? <p className="muted">Your cart is empty.</p> : <>
-          <b>{cart.restaurant_name}</b>
-          {cart.items.map((i: any) => <p key={i.dish_id}>{i.quantity} × {i.name}<br />₹{i.unit_price} each · ₹{i.line_total}</p>)}
-          <p>Delivery ₹{cart.delivery_fee}</p>
-          <b>Total ₹{cart.total}</b>
-          {cart.over_budget && <p className="error">Above your ₹{cart.budget} budget</p>}
-        </>}
-        <Orders token={token} refresh={busy} />
       </aside>
     </main>
   );
