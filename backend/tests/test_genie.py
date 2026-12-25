@@ -259,3 +259,19 @@ def test_allergy_said_after_adding_blocks_the_preview():
     events, _ = chat(ScriptedAI([("call", "preview_order", {})], [("text", "No.")]),
                      uid, "actually I have a dairy allergy", session)
     assert "preview" not in types(events)
+
+
+def test_ai_is_told_about_items_added_with_buttons():
+    uid = make_user()
+    dish = next(d for d in pune_dishes() if d.price < 500)
+    with Session(engine) as s:
+        carts.add_to_cart(s, s.get(User, uid), dish.id)
+
+    class Spy(ScriptedAI):
+        def stream(self, system, history, tools):
+            self.system = system
+            yield from super().stream(system, history, tools)
+
+    ai = Spy([("text", "ok")])
+    chat(ai, uid, "place my order")
+    assert dish.id in ai.system

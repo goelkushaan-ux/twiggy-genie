@@ -117,6 +117,16 @@ def _breaks(dish_id: str, allergens: list[str], diet: str | None) -> bool:
         return bool(set(dish.allergens) & set(allergens)) or bool(diet and not diet_allows(diet, dish))
 
 
+def _cart_note(db, user) -> str:
+    """The cart can also change through the screen's buttons, which the chat history never shows."""
+    items = cart_view(db, user)["items"]
+    if not items:
+        return "\nCart right now: empty."
+    lines = ", ".join(f"{i['quantity']} x {i['name']} (dish_id {i['dish_id']})" for i in items)
+    return (f"\nCart right now: {lines}. If the customer asks to order or check out, "
+            "call preview_order; do not ask what they want.")
+
+
 def _money(n: int) -> str:
     return f"₹{n:,}"
 
@@ -160,6 +170,7 @@ class Genie:
             self._remember_rules(db, chat, text)
             system = SYSTEM.format(diet=user.diet, allergens=user.allergens or "none",
                                    city=user.city, budget=user.budget)
+            system += _cart_note(db, user)
             try:
                 yield from self._loop(chat, user_id, system, history, stats)
             except LLMUnavailable as error:
