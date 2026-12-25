@@ -1,5 +1,7 @@
+
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { call, readEvents } from "./api";
 import { Orders, Profile } from "./panels";
 import { Explore } from "./explore";
@@ -7,92 +9,227 @@ import { Cart } from "./cart";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune", "Chennai"];
 const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
-type Line = { who: "you" | "genie" | "tool" | "error"; text: string };
+const CHAT_KEY = "twiggy-chat";
 
-// The AI marks names as **bold**. Show that as real bold text (no HTML is ever injected).
-const bold = (text: string) =>
-  text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+type Line = {
+  who: "you" | "genie" | "error";
+  text: string;
+};
 
-// Friendly names for the agent's steps; the exact tool call is one click away.
+type ToolStep = {
+  id: number;
+  name: string;
+  label: string;
+  args: Record<string, unknown>;
+  status: "running" | "success" | "error";
+  detail?: string;
+};
+
 const STEP: Record<string, string> = {
-  search_restaurants: "Searched restaurants", get_menu: "Read the menu", add_to_cart: "Added to cart",
-  update_cart_item: "Changed the cart", clear_cart: "Emptied the cart", view_cart: "Checked the cart",
-  preview_order: "Prepared your preview", place_order: "Placed the order", track_order: "Checked the order",
-  cancel_order: "Cancelled the order",
+  search_restaurants: "Searching restaurants",
+  get_menu: "Checking the menu",
+  add_to_cart: "Adding item to cart",
+  update_cart_item: "Updating your cart",
+  clear_cart: "Clearing your cart",
+  view_cart: "Checking your cart",
+  preview_order: "Preparing order preview",
+  place_order: "Placing your order",
+  track_order: "Tracking your order",
+  cancel_order: "Cancelling your order",
 };
 
-// Suggestion buttons that make sense for each diet.
 const IDEAS: Record<string, string[]> = {
-  veg: ["Something spicy under ₹300", "A veg dinner under ₹350", "A dessert under ₹150"],
-  jain: ["A light Jain lunch", "Jain snacks", "A dessert under ₹150"],
-  eggetarian: ["Egg fried rice", "Something spicy under ₹300", "A dessert under ₹150"],
-  nonveg: ["Chicken biryani for two", "Something spicy under ₹300", "A dessert under ₹150"],
+  veg: [
+    "Something spicy under ₹300",
+    "A veg dinner under ₹350",
+    "Suggest a dessert under ₹150",
+  ],
+  jain: [
+    "A light Jain lunch",
+    "Jain snacks",
+    "A dessert under ₹150",
+  ],
+  eggetarian: [
+    "Egg fried rice",
+    "Something spicy under ₹300",
+    "A dessert under ₹150",
+  ],
+  nonveg: [
+    "Chicken biryani for two",
+    "Something spicy under ₹300",
+    "A dessert under ₹150",
+  ],
 };
 
-const CHAT_KEY = "twiggy-chat"; // the saved conversation, removed on log in and log out
+function renderBold(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+    i % 2 ? <strong key={i}>{part}</strong> : part
+  );
+}
+
+function formatToolArgs(args: Record<string, unknown>) {
+  return Object.entries(args)
+    .filter(([key, value]) =>
+      key !== "confirmation_id" &&
+      value !== null &&
+      !(Array.isArray(value) && value.length === 0)
+    )
+    .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+    .join(" · ");
+}
 
 export default function Page() {
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  useEffect(() => { setToken(localStorage.getItem("token")); setReady(true); }, []);
-  const save = (t: string | null) => {
-    localStorage.removeItem(CHAT_KEY); // never show one customer's chat to the next
-    if (t) localStorage.setItem("token", t); else localStorage.removeItem("token");
-    setToken(t);
+
+  useEffect(() => {
+    setToken(localStorage.getItem("token"));
+    setReady(true);
+  }, []);
+
+  const save = (newToken: string | null) => {
+    localStorage.removeItem(CHAT_KEY);
+
+    if (newToken) {
+      localStorage.setItem("token", newToken);
+    } else {
+      localStorage.removeItem("token");
+    }
+
+    setToken(newToken);
   };
+
   if (!ready) return null;
-  // Revoke the token on the server, then forget it here even if that request fails.
+
   const logout = async () => {
-    try { await call("/api/auth/logout", token, undefined, "POST"); } catch { /* offline or already expired */ }
+    try {
+      await call("/api/auth/logout", token, undefined, "POST");
+    } catch {
+      // Clear the local session even if the server is unavailable.
+    }
     save(null);
   };
-  return token ? <Chat token={token} logout={logout} /> : <Auth onToken={save} />;
+
+  return token
+    ? <Chat token={token} logout={logout} />
+    : <Auth onToken={save} />;
 }
 
-function Auth({ onToken }: { onToken: (t: string) => void }) {
+function Auth({ onToken }: { onToken: (token: string) => void }) {
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f: Record<string, any> = Object.fromEntries(new FormData(e.currentTarget));
+
+    const form = e.currentTarget;
+    const data: Record<string, any> = Object.fromEntries(
+      new FormData(form)
+    );
+
     if (signup) {
-      f.budget = Number(f.budget);
-      f.allergens = f.allergens.split(",").map((a: string) => a.trim()).filter(Boolean);
+      data.budget = Number(data.budget);
+      data.allergens = data.allergens
+        .split(",")
+        .map((a: string) => a.trim())
+        .filter(Boolean);
     }
-    setBusy(true); setError("");
+
+    setBusy(true);
+    setError("");
+
     try {
-      const res = await call(signup ? "/api/auth/signup" : "/api/auth/login", null, f);
-      onToken((await res.json()).token);
-    } catch (err: any) { setError(err.message); }
-    setBusy(false);
+      const response = await call(
+        signup ? "/api/auth/signup" : "/api/auth/login",
+        null,
+        data
+      );
+
+      onToken((await response.json()).token);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <form className="auth" onSubmit={submit}>
-      <h1>Twiggy Genie</h1>
-      <p className="muted">Tell me what you feel like eating.</p>
+      <div className="auth-brand">🍃 Twiggy Genie</div>
+      <h1>{signup ? "Create your account" : "Welcome back"}</h1>
+      <p className="muted">
+        {signup
+          ? "A little about you helps Genie find the right food."
+          : "Your next favourite meal is just a conversation away."}
+      </p>
+
       <input name="email" type="email" placeholder="Email" required />
-      <input name="password" type="password" placeholder="Password" minLength={signup ? 8 : 1} required />
-      {signup && <>
-        <input name="address" placeholder="Delivery address" minLength={3} required />
-        <select name="city">{CITIES.map(c => <option key={c}>{c}</option>)}</select>
-        <select name="diet">{DIETS.map(d => <option key={d}>{d}</option>)}</select>
-        <input name="allergens" placeholder="Allergies, e.g. peanut, dairy" />
-        <input name="budget" type="number" min={1} defaultValue={500} required />
-      </>}
-      {error && <p className="error">{error}</p>}
-      <button disabled={busy}>{busy ? "Please wait…" : signup ? "Sign up" : "Log in"}</button>
-      <button type="button" className="link" onClick={() => setSignup(!signup)}>
-        {signup ? "I have an account" : "Create an account"}
+      <input
+        name="password"
+        type="password"
+        placeholder="Password"
+        minLength={signup ? 8 : 1}
+        required
+      />
+
+      {signup && (
+        <>
+          <input
+            name="address"
+            placeholder="Delivery address"
+            minLength={3}
+            required
+          />
+          <select name="city">
+            {CITIES.map(city => <option key={city}>{city}</option>)}
+          </select>
+          <select name="diet">
+            {DIETS.map(diet => <option key={diet}>{diet}</option>)}
+          </select>
+          <input
+            name="allergens"
+            placeholder="Allergies, e.g. peanut, dairy"
+          />
+          <input
+            name="budget"
+            type="number"
+            min={1}
+            defaultValue={500}
+            required
+          />
+        </>
+      )}
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <button disabled={busy}>
+        {busy ? "Please wait…" : signup ? "Create account" : "Log in"}
+      </button>
+
+      <button
+        type="button"
+        className="link"
+        onClick={() => {
+          setSignup(!signup);
+          setError("");
+        }}
+      >
+        {signup ? "Already have an account? Log in" : "New here? Create an account"}
       </button>
     </form>
   );
 }
 
-function Chat({ token, logout }: { token: string; logout: () => void }) {
+function Chat({
+  token,
+  logout,
+}: {
+  token: string;
+  logout: () => void;
+}) {
   const [lines, setLines] = useState<Line[]>([]);
+  const [tools, setTools] = useState<ToolStep[]>([]);
   const [cart, setCart] = useState<any>(null);
   const [preview, setPreview] = useState<any>(null);
   const [session, setSession] = useState<string | null>(null);
@@ -102,120 +239,619 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   const [diet, setDiet] = useState("");
   const [restored, setRestored] = useState(false);
 
-  // Bring the conversation back after a page refresh.
+  // Structured restaurant and menu results from Genie.
+  const [restaurantResults, setRestaurantResults] = useState<any[]>([]);
+
+  const toolCounter = useRef(0);
+
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(CHAT_KEY) ?? "null");
+
       if (saved) {
         setLines(saved.lines ?? []);
         setSession(saved.session ?? null);
-        // An expired preview cannot be confirmed any more, so do not show its button.
-        if (saved.preview && Date.parse(saved.preview.expires_at) > Date.now()) setPreview(saved.preview);
+        setTools(saved.tools ?? []);
+        toolCounter.current = Math.max(
+          0,
+          ...(saved.tools ?? []).map((t: ToolStep) => t.id)
+        );
+
+        if (
+          saved.preview &&
+          Date.parse(saved.preview.expires_at) > Date.now()
+        ) {
+          setPreview(saved.preview);
+        }
       }
-    } catch { /* unreadable: start a fresh chat */ }
+    } catch {
+      // Start with a clean conversation if saved data is invalid.
+    }
+
     setRestored(true);
   }, []);
 
   useEffect(() => {
-    if (!restored) return; // otherwise the empty first screen would overwrite the saved chat
-    try { localStorage.setItem(CHAT_KEY, JSON.stringify({ session, preview, lines: lines.slice(-100) })); }
-    catch { /* storage full or blocked: the chat still works */ }
-  }, [restored, session, preview, lines]);
+    if (!restored) return;
 
-  const add = (who: Line["who"], text: string) => setLines(l => [...l, { who, text }]);
+    try {
+      localStorage.setItem(
+        CHAT_KEY,
+        JSON.stringify({
+          session,
+          preview,
+          lines: lines.slice(-100),
+          tools: tools.slice(-40),
+        })
+      );
+    } catch {
+      // Chat continues to work even if browser storage is unavailable.
+    }
+  }, [restored, session, preview, lines, tools]);
+
+  const addLine = (who: Line["who"], text: string) => {
+    setLines(current => [...current, { who, text }]);
+  };
 
   async function loadCart() {
-    try { setCart(await (await call("/api/cart", token)).json()); }
-    catch (err: any) { if (err.status === 401) logout(); }
-  }
-  async function loadDiet() {
-    try { setDiet((await (await call("/api/profile", token)).json()).diet); } catch { /* no buttons then */ }
-  }
-  useEffect(() => { loadCart(); loadDiet(); }, []);
-
-  function onEvent(e: any) {
-    if (e.type === "session") setSession(e.session_id);
-    else if (e.type === "text") setLines(l => l.at(-1)?.who === "genie" // streamed pieces join one bubble
-      ? [...l.slice(0, -1), { who: "genie", text: l.at(-1)!.text + e.delta }]
-      : [...l, { who: "genie", text: e.delta }]);
-    else if (e.type === "tool_call") {
-      const args = Object.fromEntries(Object.entries(e.args ?? {}).filter(([k, v]) =>
-        k !== "confirmation_id" && v !== null && !(Array.isArray(v) && !v.length)));
-      add("tool", `${STEP[e.name] ?? e.name}|${e.name} ${JSON.stringify(args)}`);
+    try {
+      setCart(await (await call("/api/cart", token)).json());
+    } catch (err: any) {
+      if (err.status === 401) logout();
     }
-    else if (e.type === "tool_result" && !e.ok) add("tool", `A step did not work|${e.name} ${JSON.stringify(e.error ?? "")}`);
-    else if (e.type === "cart") setCart(e.cart);
-    else if (e.type === "preview") setPreview(e.preview);
-    else if (e.type === "error") add("error", e.message);
+  }
+
+  async function loadDiet() {
+    try {
+      const profile = await (await call("/api/profile", token)).json();
+      setDiet(profile.diet);
+    } catch {
+      // Suggestions are optional.
+    }
+  }
+
+  useEffect(() => {
+    loadCart();
+    loadDiet();
+  }, []);
+
+  function onEvent(event: any) {
+    if (event.type === "session") {
+      setSession(event.session_id);
+      return;
+    }
+
+    if (event.type === "text") {
+      setLines(current => {
+        const last = current[current.length - 1];
+
+        if (last?.who === "genie") {
+          return [
+            ...current.slice(0, -1),
+            { who: "genie", text: last.text + event.delta },
+          ];
+        }
+
+        return [...current, { who: "genie", text: event.delta }];
+      });
+      return;
+    }
+
+    if (event.type === "tool_call") {
+      const args = Object.fromEntries(
+        Object.entries(event.args ?? {}).filter(([key, value]) =>
+          key !== "confirmation_id" &&
+          value !== null &&
+          !(Array.isArray(value) && value.length === 0)
+        )
+      );
+
+      const id = ++toolCounter.current;
+
+      setTools(existing => [
+        ...existing,
+        {
+          id,
+          name: event.name,
+          label: STEP[event.name] ?? event.name,
+          args,
+          status: "running",
+        },
+      ]);
+      return;
+    }
+
+    if (event.type === "tool_result") {
+      setTools(current => {
+        const index = [...current]
+          .reverse()
+          .findIndex(step =>
+            step.name === event.name && step.status === "running"
+          );
+
+        if (index === -1) return current;
+
+        const actualIndex = current.length - 1 - index;
+
+        return current.map((step, i) =>
+          i === actualIndex
+            ? {
+                ...step,
+                status: event.ok ? "success" : "error",
+                detail: event.ok
+                  ? "Completed successfully"
+                  : typeof event.error === "string"
+                    ? event.error
+                    : JSON.stringify(event.error ?? "Something went wrong"),
+              }
+            : step
+        );
+      });
+      return;
+    }
+
+    // Restaurant search results.
+    if (event.type === "restaurant_results") {
+      setRestaurantResults(event.restaurants ?? []);
+      return;
+    }
+
+    // A requested restaurant menu is merged into the displayed results.
+    if (event.type === "restaurant_menu") {
+      const restaurant = event.restaurant;
+
+      if (!restaurant) return;
+
+      setRestaurantResults(current => {
+        const exists = current.some(
+          item => item.restaurant_id === restaurant.restaurant_id
+        );
+
+        return exists
+          ? current.map(item =>
+              item.restaurant_id === restaurant.restaurant_id
+                ? restaurant
+                : item
+            )
+          : [...current, restaurant];
+      });
+      return;
+    }
+
+    if (event.type === "cart") {
+      setCart(event.cart);
+      return;
+    }
+
+    if (event.type === "preview") {
+      setPreview(event.preview);
+      return;
+    }
+
+    if (event.type === "error") {
+      addLine("error", event.message);
+    }
   }
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
-    add("you", message); setInput(""); setPreview(null); setBusy(true);
+
+    addLine("you", message);
+    setInput("");
+    setPreview(null);
+    setBusy(true);
+
     try {
-      await readEvents(await call("/api/chat", token, { message, session_id: session }), onEvent);
+      await readEvents(
+        await call("/api/chat", token, {
+          message,
+          session_id: session,
+        }),
+        onEvent
+      );
     } catch (err: any) {
-      if (err.status === 401) return logout();
-      add("error", err.message + " Please try again.");
+      if (err.status === 401) {
+        logout();
+        return;
+      }
+
+      addLine("error", err.message + " Please try again.");
+    } finally {
+      await loadCart();
+      setBusy(false);
     }
-    await loadCart();
-    setBusy(false);
   }
 
-  const count = cart?.items?.reduce((n: number, i: any) => n + i.quantity, 0) ?? 0;
-  async function emptyCart() {
-    try { setCart(await (await call("/api/cart", token, undefined, "DELETE")).json()); setPreview(null); }
-    catch (err: any) { add("error", err.message); }
+  // Use Genie for adding items so chat-level diet/allergen rules remain active.
+  function addDishToCart(dishName: string) {
+    send(`Add ${dishName} to my cart.`);
   }
+
+  function newChat() {
+    setSession(null);
+    setLines([]);
+    setTools([]);
+    setPreview(null);
+    setRestaurantResults([]);
+    toolCounter.current = 0;
+  }
+
+  const count =
+    cart?.items?.reduce(
+      (total: number, item: any) => total + item.quantity,
+      0
+    ) ?? 0;
+
+  async function emptyCart() {
+    try {
+      setCart(
+        await (await call("/api/cart", token, undefined, "DELETE")).json()
+      );
+      setPreview(null);
+    } catch (err: any) {
+      addLine("error", err.message);
+    }
+  }
+
+  const suggestions = IDEAS[diet] ?? IDEAS.veg;
 
   return (
     <main data-view={view}>
-      <nav>
-        <h1>Twiggy Genie</h1>
-        {[["explore", "Explore"], ["favourites", "Favourites"], ["chat", "Genie"], ["cart", "Cart"], ["orders", "Orders"], ["profile", "Profile"]].map(([id, label]) =>
-          <button key={id} className={id === "chat" ? "tab chat-tab" : "tab"} aria-current={view === id ? "page" : undefined}
-            onClick={() => setView(id)}>{label}{id === "cart" && count > 0 ? ` (${count})` : ""}</button>)}
-        <button className="tab out" onClick={logout}>Log out</button>
-      </nav>
-      <section className="centre">
-        {(view === "explore" || view === "favourites" || view === "chat") && <Explore onlyFaves={view === "favourites"} token={token} onCart={() => { setPreview(null); loadCart(); }} />}
-        {view === "orders" && <div className="page"><Orders token={token} refresh={busy} /></div>}
-        {view === "profile" && <div className="page"><Profile token={token} onSaved={() => { setPreview(null); loadCart(); loadDiet(); }} /></div>}
-        {view === "cart" && <div className="page bill">
-          <Cart token={token} cart={cart} onEmpty={emptyCart} onChanged={() => { setPreview(null); loadCart(); }}
-            onPlaced={() => { setPreview(null); loadCart(); setView("orders"); }} />
-        </div>}
-      </section>
-      <aside className="chat">
-        <header>
-          <h2>Ask Genie</h2>
-          <button className="ghost" disabled={busy} onClick={() => { setSession(null); setLines([]); setPreview(null); }}>New chat</button>
-        </header>
-        <div className="lines">
-          {!lines.length && <>
-            <h2>What are you craving? 🍛</h2>
-            <div className="chips">
-              {(IDEAS[diet] ?? [])
-                .map(text => <button key={text} disabled={busy} onClick={() => send(text)}>{text}</button>)}
-            </div>
-          </>}
-          {lines.map((l, i) => l.who === "tool"
-            ? <details key={i} className="tool"><summary>{l.text.split("|")[0]}</summary>{l.text.slice(l.text.indexOf("|") + 1)}</details>
-            : <div key={i} className={l.who}>{bold(l.text)}</div>)}
-          {busy && <p className="muted">Genie is working…</p>}
-          {preview && <div className="preview">
-            <b>{preview.restaurant_name}</b>
-            {preview.items.map((i: any) => <div key={i.dish_id}>{i.quantity} × {i.name}: ₹{i.line_total}</div>)}
-            <b>Total ₹{preview.total} · about {preview.eta_minutes} min</b>
-            <div>Deliver to: {preview.address}</div>
-            <button disabled={busy} onClick={() => send("yes")}>Yes, place order</button>
-            <button disabled={busy} className="link" onClick={() => send("no")}>No</button>
-          </div>}
+      <nav className="app-nav">
+        <h1 className="brand">Twiggy<span>Genie</span></h1>
+
+        <div className="nav-links">
+          {[
+            ["explore", "Explore"],
+            ["favourites", "Favourites"],
+            ["chat", "Genie"],
+            ["cart", "Cart"],
+            ["orders", "Orders"],
+            ["profile", "Profile"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              className={`tab ${view === id ? "active" : ""}`}
+              aria-current={view === id ? "page" : undefined}
+              onClick={() => setView(id)}
+            >
+              {label}
+              {id === "cart" && count > 0 ? ` (${count})` : ""}
+            </button>
+          ))}
         </div>
-        <form onSubmit={e => { e.preventDefault(); send(input); }}>
-          <input value={input} onChange={e => setInput(e.target.value)} placeholder="What would you like?" maxLength={2000} />
-          <button disabled={busy}>Send</button>
+
+        <button className="tab logout-tab" onClick={logout}>
+          Log out
+        </button>
+      </nav>
+
+      <section className="centre">
+        {(view === "explore" || view === "favourites") && (
+          <Explore
+            onlyFaves={view === "favourites"}
+            token={token}
+            onCart={() => {
+              setPreview(null);
+              loadCart();
+            }}
+          />
+        )}
+
+        {view === "orders" && (
+          <div className="page">
+            <Orders token={token} refresh={busy} />
+          </div>
+        )}
+
+        {view === "profile" && (
+          <div className="page">
+            <Profile
+              token={token}
+              onSaved={() => {
+                setPreview(null);
+                loadCart();
+                loadDiet();
+              }}
+            />
+          </div>
+        )}
+
+        {view === "cart" && (
+          <div className="page bill">
+            <Cart
+              token={token}
+              cart={cart}
+              onEmpty={emptyCart}
+              onChanged={() => {
+                setPreview(null);
+                loadCart();
+              }}
+              onPlaced={() => {
+                setPreview(null);
+                loadCart();
+                setView("orders");
+              }}
+            />
+          </div>
+        )}
+      </section>
+
+      <aside className="chat genie-panel">
+        <header className="genie-header">
+          <div className="genie-identity">
+            <div className="genie-avatar">✦</div>
+            <div>
+              <h2>Genie Assistant</h2>
+              <span className="online-label">
+                <span className="online-dot" />
+                Your food companion
+              </span>
+            </div>
+          </div>
+
+          <button
+            className="new-chat-button"
+            disabled={busy}
+            onClick={newChat}
+            title="Start a new conversation"
+          >
+            + New chat
+          </button>
+        </header>
+
+        <div className="lines genie-messages">
+          {!lines.length && (
+            <div className="genie-welcome">
+              <div className="welcome-icon">🍃</div>
+              <p className="eyebrow">YOUR PERSONAL FOOD ASSISTANT</p>
+              <h2>Hey there! What are you craving?</h2>
+              <p className="welcome-description">
+                Tell me what you feel like eating. I’ll find restaurants,
+                check menus and help you place your order.
+              </p>
+
+              <div className="suggestion-heading">TRY ASKING</div>
+              <div className="chips suggestion-list">
+                {suggestions.map(idea => (
+                  <button
+                    key={idea}
+                    disabled={busy}
+                    onClick={() => send(idea)}
+                  >
+                    {idea}
+                    <span>↗</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {lines.map((line, index) => (
+            <div key={index} className={`message-row ${line.who}`}>
+              {line.who === "genie" && (
+                <div className="message-avatar">✦</div>
+              )}
+              <div className={`message-bubble ${line.who}`}>
+                {renderBold(line.text)}
+              </div>
+            </div>
+          ))}
+
+          {/* Restaurant and dish cards */}
+          {restaurantResults.length > 0 && (
+            <div className="restaurant-results">
+              <h3 className="results-heading">🍽️ Restaurants for you</h3>
+
+              {restaurantResults.map(restaurant => (
+                <div
+                  className="restaurant-card"
+                  key={restaurant.restaurant_id}
+                >
+                  <div className="restaurant-card-header">
+                    <div>
+                      <h3>{restaurant.name}</h3>
+                      <p>{restaurant.cuisine}</p>
+                    </div>
+
+                    <span className="restaurant-rating">
+                      ★ {restaurant.rating ?? "N/A"}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`restaurant-open ${
+                      restaurant.is_open ? "open" : "closed"
+                    }`}
+                  >
+                    {restaurant.is_open ? "● Open" : "● Closed"}
+                  </div>
+
+                  {(restaurant.dishes ?? []).length > 0 ? (
+                    restaurant.dishes.map((dish: any) => (
+                      <div className="dish-card" key={dish.dish_id}>
+                        <div className="dish-info">
+                          <div>
+                            <strong>{dish.name}</strong>
+                            <p className="dish-meta">
+                              {dish.veg_type && (
+                                <span>{dish.veg_type}</span>
+                              )}
+                              {dish.spice_level != null && (
+                                <span>🌶️ {dish.spice_level}/5</span>
+                              )}
+                              {dish.eta_minutes != null && (
+                                <span>⏱️ {dish.eta_minutes} min</span>
+                              )}
+                            </p>
+                          </div>
+
+                          <b>₹{dish.price}</b>
+                        </div>
+
+                        {dish.allergens?.length > 0 && (
+                          <p className="dish-allergens">
+                            Contains: {dish.allergens.join(", ")}
+                          </p>
+                        )}
+
+                        <button
+                          disabled={!restaurant.is_open || busy}
+                          onClick={() => addDishToCart(dish.name)}
+                        >
+                          ＋ Add to cart
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="no-dishes">
+                      No dishes available to display.
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tools.length > 0 && (
+            <div className="tool-timeline">
+              <div className="timeline-heading">
+                <span>⚙</span>
+                Genie activity
+                <span className="timeline-count">{tools.length} steps</span>
+              </div>
+
+              {tools.slice(-8).map(step => (
+                <details className="timeline-step" key={step.id}>
+                  <summary>
+                    <span className={`step-indicator ${step.status}`}>
+                      {step.status === "success"
+                        ? "✓"
+                        : step.status === "error"
+                          ? "!"
+                          : "·"}
+                    </span>
+
+                    <span className="step-label">{step.label}</span>
+
+                    <span className={`step-status ${step.status}`}>
+                      {step.status === "running"
+                        ? "Running"
+                        : step.status === "success"
+                          ? "Done"
+                          : "Failed"}
+                    </span>
+                  </summary>
+
+                  <div className="step-details">
+                    <code>{step.name}</code>
+                    {Object.keys(step.args).length > 0 && (
+                      <p>{formatToolArgs(step.args)}</p>
+                    )}
+                    {step.detail && <p>{step.detail}</p>}
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
+
+          {busy && (
+            <div className="message-row genie">
+              <div className="message-avatar">✦</div>
+              <div className="typing-bubble">
+                <span />
+                <span />
+                <span />
+              </div>
+            </div>
+          )}
+
+          {preview && (
+            <div className="order-preview-card">
+              <div className="preview-topline">
+                <span>ORDER SUMMARY</span>
+                <span className="preview-ready">Ready to confirm</span>
+              </div>
+
+              <h3>{preview.restaurant_name}</h3>
+              <p className="preview-subtitle">
+                Review everything before placing your order.
+              </p>
+
+              <div className="preview-items">
+                {(preview.items ?? []).map((item: any) => (
+                  <div className="preview-item" key={item.dish_id}>
+                    <span>
+                      <b>{item.quantity} ×</b> {item.name}
+                    </span>
+                    <strong>₹{item.line_total}</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="preview-total">
+                <span>Total amount</span>
+                <strong>₹{preview.total}</strong>
+              </div>
+
+              <div className="preview-meta">
+                <div>
+                  <span>DELIVERY ADDRESS</span>
+                  <b>{preview.address}</b>
+                </div>
+                <div>
+                  <span>ESTIMATED DELIVERY</span>
+                  <b>{preview.eta_minutes} min</b>
+                </div>
+              </div>
+
+              <p className="preview-confirm-note">
+                Your order will only be placed after your confirmation.
+              </p>
+
+              <button
+                className="confirm-order-button"
+                disabled={busy}
+                onClick={() => send("yes")}
+              >
+                Yes, place my order · ₹{preview.total}
+              </button>
+
+              <button
+                className="decline-order-button"
+                disabled={busy}
+                onClick={() => send("no")}
+              >
+                No, don't place it
+              </button>
+            </div>
+          )}
+
+          <div className="message-end" />
+        </div>
+
+        <form
+          className="genie-composer"
+          onSubmit={e => {
+            e.preventDefault();
+            send(input);
+          }}
+        >
+          <input
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            placeholder="Ask Genie anything about food..."
+            maxLength={2000}
+            disabled={busy}
+          />
+          <button disabled={busy || !input.trim()} aria-label="Send message">
+            ↑
+          </button>
         </form>
+
+        <p className="composer-footnote">
+          Genie can make mistakes. Review your order before confirming.
+        </p>
       </aside>
     </main>
   );

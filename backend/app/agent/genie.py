@@ -311,11 +311,33 @@ class Genie:
             if ok and "over_budget" in data and chat.stated_budget is not None:
                 data = {**data, "budget": chat.stated_budget,
                         "over_budget": data["total"] > chat.stated_budget}
-        events.append({"type": "tool_result", "name": name, "ok": ok,
-                       **({"error": data["error"]} if not ok else {})})
+
+        events.append({
+            "type": "tool_result",
+            "name": name,
+            "ok": ok,
+            **({"error": data["error"]} if not ok else {})
+        })
+
+        # Send structured restaurant data to the frontend.
+        if ok and name == "search_restaurants":
+            events.append({
+                "type": "restaurant_results",
+                "restaurants": data.get("restaurants", [])
+            })
+
+        # Send structured menu data to the frontend.
+        if ok and name == "get_menu":
+            events.append({
+                "type": "restaurant_menu",
+                "restaurant": data
+            })
+
         if ok and name in ("add_to_cart", "update_cart_item", "clear_cart", "view_cart"):
             events.append({"type": "cart", "cart": data})
+
         return ok, data, events
+
 
     def _confirm(self, chat, user_id, text, history, stats):
         """The customer said yes to a waiting preview. No AI is involved from here."""
