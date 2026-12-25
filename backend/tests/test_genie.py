@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.agent import genie as genie_module
 from app.agent.genie import Genie, age_history, llm_view
-from app.agent.guards import extract_budget, is_no, is_yes
+from app.agent.guards import extract_allergens, extract_budget, extract_diet, is_no, is_yes
 from app.agent.llm import Event, LLMUnavailable
 from app.db import engine
 from app.models import Cart, ChatSession, Dish, Order, Restaurant, User
@@ -223,3 +223,39 @@ def test_app_makes_the_preview_when_the_ai_only_adds_to_the_cart():
     events, _ = chat(ai, uid, "two of those")
     assert "preview" in types(events) and "order" not in types(events)
     assert orders_of(uid) == 0
+
+
+def test_chat_restrictions_are_read_from_text():
+    assert extract_allergens("no peanuts, I'm vegetarian") == {"peanut"}
+    assert extract_allergens("allergic to soy and dairy") == {"soy", "dairy"}
+    assert extract_allergens("gluten-free please, egg nahi") == {"gluten", "egg"}
+    assert extract_allergens("egg fried rice please") == set()
+    assert extract_diet("I am vegetarian") == "veg" and extract_diet("jain thali") == "jain"
+    assert extract_diet("I'm veg") == "veg" and extract_diet("veg biryani") is None
+    assert extract_diet("non-veg biryani") is None and extract_diet("i am non veg") is None
+    assert extract_budget("300 ke andar") == 300 and extract_budget("250 se kam") == 250
+
+
+def test_typed_allergy_holds_even_if_the_ai_ignores_it():
+    uid = make_user()
+    dish = next(d for d in pune_dishes() if "dairy" in d.allergens)
+    ai = ScriptedAI([("call", "add_to_cart", {"dish_id": dish.id})], [("text", "Sorry.")])
+    chat(ai, uid, "order it, no dairy")
+    assert cart_total(uid) == 0
+
+
+def test_typed_vegetarian_holds_for_a_nonveg_profile():
+    uid = make_user()
+    dish = next(d for d in pune_dishes() if d.veg_type == "nonveg" and d.price < 500)
+    ai = ScriptedAI([("call", "add_to_cart", {"dish_id": dish.id})], [("text", "Sorry.")])
+    chat(ai, uid, "I am vegetarian, order something")
+    assert cart_total(uid) == 0
+
+
+def test_allergy_said_after_adding_blocks_the_preview():
+    uid = make_user()
+    dish = next(d for d in pune_dishes() if "dairy" in d.allergens and d.price < 500)
+    _, session = chat(ScriptedAI([("call", "add_to_cart", {"dish_id": dish.id})], [("text", "ok")]), uid, "add it")
+    events, _ = chat(ScriptedAI([("call", "preview_order", {})], [("text", "No.")]),
+                     uid, "actually I have a dairy allergy", session)
+    assert "preview" not in types(events)

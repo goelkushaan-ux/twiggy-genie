@@ -116,3 +116,12 @@ class ChatSession(Base):
     history: Mapped[list[dict]] = mapped_column(JSON, default=list)  # what the AI has seen
     pending: Mapped[dict | None] = mapped_column(JSON)  # a preview that waits for the customer's yes
     stated_budget: Mapped[int | None]  # a limit the customer wrote in chat
+
+
+class ChatRules(Base):
+    """Restrictions the customer typed in a chat. A separate table, so no migration is needed."""
+    __tablename__ = "chat_rules"
+
+    session_id: Mapped[str] = mapped_column(ForeignKey("chat_sessions.id"), primary_key=True)
+    allergens: Mapped[list[str]] = mapped_column(JSON, default=list)
+    diet: Mapped[str | None]

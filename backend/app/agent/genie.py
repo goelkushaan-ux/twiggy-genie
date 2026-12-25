@@ -7,12 +7,13 @@ from collections.abc import Iterator
 from mcp.server.mcpserver.exceptions import ToolError
 from sqlalchemy.orm import Session
 
-from app.agent.guards import extract_budget, is_no, is_yes
+from app.agent.guards import extract_allergens, extract_budget, extract_diet, is_no, is_yes
 from app.agent.llm import LLMUnavailable, build_llm
 from app.db import engine
 from app.mcp_server import caller_id, mcp
-from app.models import ChatSession, User
-from app.services.cart import HIGH_VALUE
+from app.models import ChatRules, ChatSession, Dish, User
+from app.services.cart import HIGH_VALUE, cart_view
+from app.services.policy import diet_allows
 
 log = logging.getLogger("genie")
 MAX_STEPS = 8  # AI turns per message, so a confused AI cannot loop forever
@@ -101,6 +102,21 @@ def call_tool(user_id: int, name: str, args: dict) -> tuple[bool, dict]:
         caller_id.reset(token)
 
 
+def _rules(chat_id: str) -> tuple[list[str], str | None]:
+    with Session(engine) as db:
+        row = db.get(ChatRules, chat_id)
+        return (list(row.allergens), row.diet) if row else ([], None)
+
+
+def _breaks(dish_id: str, allergens: list[str], diet: str | None) -> bool:
+    """Does this dish break what the customer typed in this chat?"""
+    with Session(engine) as db:
+        dish = db.get(Dish, dish_id)
+        if dish is None:
+            return False  # the tool itself reports an unknown dish
+        return bool(set(dish.allergens) & set(allergens)) or bool(diet and not diet_allows(diet, dish))
+
+
 def _money(n: int) -> str:
     return f"₹{n:,}"
 
@@ -141,6 +157,7 @@ class Genie:
             budget = extract_budget(text)
             if budget:
                 chat.stated_budget = budget
+            self._remember_rules(db, chat, text)
             system = SYSTEM.format(diet=user.diet, allergens=user.allergens or "none",
                                    city=user.city, budget=user.budget)
             try:
@@ -151,6 +168,19 @@ class Genie:
                 yield {"type": "text", "delta": reply}
                 history.append({"role": "assistant", "text": reply})
             yield from self._finish(db, chat, history, stats)
+
+    def _remember_rules(self, db, chat, text):
+        allergens, diet = extract_allergens(text), extract_diet(text)
+        if not allergens and not diet:
+            return
+        db.flush()  # a new chat row must exist before its rules
+        row = db.get(ChatRules, chat.id)
+        if row is None:
+            row = ChatRules(session_id=chat.id, allergens=[])
+            db.add(row)
+        row.allergens = sorted(set(row.allergens) | allergens)
+        row.diet = "jain" if "jain" in (diet, row.diet) else (diet or row.diet)
+        db.commit()  # the tools below read it from their own session
 
     def _finish(self, db, chat, history, stats):
         chat.history = history[-MAX_HISTORY:]
@@ -214,6 +244,11 @@ class Genie:
         yield from events
         if ok:
             yield from self._ask_to_confirm(chat, data, history, gap="\n\n")
+        elif data["error"].startswith("UNSAFE_DISH"):
+            reply = ("Something in your cart does not match the diet or allergy you told me, "
+                     "so I have not prepared the order. Tell me to remove or replace it.")
+            history.append({"role": "assistant", "text": reply})
+            yield {"type": "text", "delta": "\n\n" + reply}
         elif data["error"].startswith("BUDGET_EXCEEDED"):
             reply = ("This cart is above your budget, so there is nothing to confirm yet. "
                      "Change the cart, or give me a higher limit such as 'budget 600'.")
@@ -231,7 +266,27 @@ class Genie:
                 args.pop("max_total", None)  # AI ka number ignore
                 if chat.stated_budget is not None:
                     args["max_total"] = chat.stated_budget
-            ok, data = call_tool(user_id, name, args)
+            allergens, diet = _rules(chat.id)
+            if allergens and name in ("search_restaurants", "get_menu", "add_to_cart"):
+                args["exclude_allergens"] = sorted(set(args.get("exclude_allergens") or []) | set(allergens))
+            blocked = []
+            if name == "add_to_cart" and _breaks(str(args.get("dish_id")), allergens, diet):
+                blocked = [args.get("dish_id")]
+            elif name == "preview_order":
+                with Session(engine) as db:
+                    items = cart_view(db, db.get(User, user_id))["items"]
+                blocked = [i["dish_id"] for i in items if _breaks(i["dish_id"], allergens, diet)]
+            if blocked:
+                ok, data = False, {"error": f"UNSAFE_DISH: {', '.join(map(str, blocked))} breaks what the "
+                                            "customer asked for in this chat; remove or replace it"}
+            else:
+                ok, data = call_tool(user_id, name, args)
+            if ok and diet and name in ("search_restaurants", "get_menu"):
+                groups = data.get("restaurants", [data])
+                for group in groups:
+                    group["dishes"] = [d for d in group["dishes"] if not _breaks(d["dish_id"], [], diet)]
+                if "restaurants" in data:
+                    data["restaurants"] = [g for g in groups if g["dishes"]]
             if ok and "over_budget" in data and chat.stated_budget is not None:
                 data = {**data, "budget": chat.stated_budget,
                         "over_budget": data["total"] > chat.stated_budget}

@@ -59,6 +59,7 @@ Web (from `web/`): `npm install`, then `npm run dev`. Set `NEXT_PUBLIC_API_URL` 
 - ETA = preparation minutes + straight-line distance in km x 3 minutes.
 - Totals above the budget are refused; above ₹2,000 needs a second acknowledgement. The dataset has no delivery fee.
 - Restaurant descriptions are never sent to the AI.
+- In Genie, an allergy or a vegetarian/Jain request typed in the chat is enforced by code for that chat, on top of the profile.
 
 ## Evaluation
 
@@ -83,6 +84,6 @@ The manual verdicts are in `evals/MANUAL_REVIEW.md`. The three failures (2, 9, 1
 
 - Through MCP, the outside client sends `max_total` and `acknowledge_high_value` itself, so the server cannot prove a human agreed.
 - Restaurants are filtered by `is_open`; `open_hours` is not used.
-- - Login rate limit is in memory (per server instance); the web app's logout does not yet call the logout API; tokens expire after 60 days.
+- Login rate limit is in memory (per server instance); tokens expire after 60 days.
 - The web app keeps the chat in this browser only; logging out clears it.
 - Free AI tiers have small daily limits, so the chat can be unavailable when they run out.

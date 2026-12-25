@@ -24,7 +24,7 @@ _AFTER = r"(?!\d)(?!\s*(?:min|mins|minute|minutes|hr|hrs|hour|hours|km|%|people|
 _BEFORE = re.compile(
     r"(?:₹|rs\.?|inr|rupees?|under|below|within|upto|up to|budget(?:\s+(?:is|of|to))?|max(?:imum)?|limit(?:\s+of)?)"
     r"\s*:?\s*(\d[\d,]*)" + _AFTER, re.I)
-_TRAILING = re.compile(r"(\d[\d,]*)\s*(?:₹|rs\b|rupees?|inr)", re.I)
+_TRAILING = re.compile(r"(\d[\d,]*)\s*(?:₹|rs\b|rupees?|rupaye|inr|(?:ke\s+)?andar\b|se\s+kam\b)", re.I)
 
 
 def extract_budget(text: str) -> int | None:
@@ -34,3 +34,36 @@ def extract_budget(text: str) -> int | None:
         return None
     value = int(max(found)[1].replace(",", ""))
     return value if value > 0 else None
+
+
+_WORD = r"(?:peanuts?|dairy|milk|gluten|soya?|tree[ _-]?nuts?|nuts?|eggs?|shellfish)"
+_LIST = rf"{_WORD}(?:(?:\s*,\s*|\s+(?:and|or|aur)\s+){_WORD})*"
+_AVOID = [re.compile(p, re.I) for p in (
+    rf"\b(?:no|without|avoid|bina|allergic\s+to|allergy\s+to)\s+(?:any\s+)?({_LIST})\b",
+    rf"\b({_LIST})(?:[\s-]+free\b|\s+allerg(?:y|ic)\b|\s+(?:nahi|nahin|mat)\b)",
+)]
+_NAMES = {"peanut": ["peanut"], "dairy": ["dairy"], "milk": ["dairy"], "gluten": ["gluten"],
+          "soy": ["soy"], "soya": ["soy"], "treenut": ["tree_nut"], "nut": ["peanut", "tree_nut"],
+          "egg": ["egg"], "shellfish": ["shellfish"]}
+
+
+def extract_allergens(text: str) -> set[str]:
+    """Allergens the customer asked to avoid. Errs on the side of blocking."""
+    found = set()
+    for pattern in _AVOID:
+        for match in pattern.finditer(text):
+            for word in re.findall(_WORD, match.group(1), re.I):
+                key = re.sub(r"[ _-]", "", word.lower())
+                found.update(_NAMES.get(key) or _NAMES[key.rstrip("s")])
+    return found
+
+
+def extract_diet(text: str) -> str | None:
+    """A stricter diet the customer wrote in chat: 'jain' or 'veg'. It can never loosen the profile."""
+    if re.search(r"\bjain\b", text, re.I):
+        return "jain"
+    # "veg biryani" names a dish; only a statement about the person or meal restricts the chat.
+    if re.search(r"(?<!non )(?<!non-)\b(?:vegetarian|shakahari|(?:i\s*am|i'?m|main)\s+(?:pure\s+)?veg|"
+                 r"(?:pure|only)\s+veg|veg\s+(?:only|hoon|hu))\b", text, re.I):
+        return "veg"
+    return None
