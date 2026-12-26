@@ -1774,3 +1774,4 @@ main[data-view="chat"] aside.chat {
   margin: 0;
   transform: none;
 }
+.message-bubble.update { background: #e8f5ee; color: #14532d; border: 1px solid #bfe3cd; }

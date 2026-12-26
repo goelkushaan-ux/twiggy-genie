@@ -3,7 +3,7 @@
 
 import { Voice } from "./voice";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { call, readEvents } from "./api";
+import { call, readEvents, API } from "./api";
 import { Orders, Profile } from "./panels";
 import { Explore } from "./explore";
 import { Cart } from "./cart";
@@ -13,7 +13,7 @@ const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
 const CHAT_KEY = "twiggy-chat";
 
 type Line = {
-  who: "you" | "genie" | "error";
+  who: "you" | "genie" | "error" | "update";
   text: string;
 };
 
@@ -289,6 +289,34 @@ function Chat({
       // Chat continues to work even if browser storage is unavailable.
     }
   }, [restored, session, preview, lines, tools]);
+
+  // Live order tracking: the server pushes statuses and each change is posted in the chat.
+  const seen = useRef<Record<string, string>>({});
+  useEffect(() => {
+    const stop = new AbortController();
+    (async () => {
+      while (!stop.signal.aborted) {
+        try {
+          const res = await fetch(API + "/api/orders/stream", {
+            headers: { Authorization: `Bearer ${token}` }, signal: stop.signal,
+          });
+          if (res.status === 401) return;
+          if (res.ok) await readEvents(res, (list: any[]) => {
+            for (const o of list) {
+              const before = seen.current[o.order_id];
+              seen.current[o.order_id] = o.status;
+              if (before && before !== o.status) {
+                const text = `📦 Order ${o.order_id} from ${o.restaurant_name} is now ${o.status.replaceAll("_", " ").toLowerCase()}.`;
+                setLines(current => [...current, { who: "update", text }]);
+              }
+            }
+          });
+        } catch { /* offline or closed: try again below */ }
+        await new Promise(done => setTimeout(done, 5000));
+      }
+    })();
+    return () => stop.abort();
+  }, [token]);
 
   const addLine = (who: Line["who"], text: string) => {
     setLines(current => [...current, { who, text }]);

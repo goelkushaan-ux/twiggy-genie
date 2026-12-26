@@ -1,5 +1,8 @@
+import asyncio
 import json
+import time
 
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -111,6 +114,40 @@ def place(body: Place, user: User = Depends(current_user), session: Session = De
 @router.get("/orders")
 def my_orders(user: User = Depends(current_user), session: Session = Depends(get_session)):
     return orders.list_orders(session, user)
+
+
+STREAM_SECONDS, STREAM_PAUSE = 300, 3  # the browser reconnects when a stream ends
+
+
+def _statuses(token: str) -> list[dict] | None:
+    """A short database visit, so a long stream never holds a connection."""
+    with Session(engine) as session:
+        user = user_for_token(session, token)
+        if user is None:
+            return None
+        return [{"order_id": o["order_id"], "restaurant_name": o["restaurant_name"], "status": o["status"]}
+                for o in orders.list_orders(session, user)]
+
+
+@router.get("/orders/stream")  # must stay above /orders/{order_id}
+async def order_stream(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
+    """Server-sent events: the customer's order statuses, sent again whenever one changes."""
+    token = credentials.credentials
+    first = await run_in_threadpool(_statuses, token)
+    if first is None:
+        raise HTTPException(401, "invalid or expired token")
+
+    async def events():
+        current, sent, end = first, None, time.monotonic() + STREAM_SECONDS
+        while current is not None:  # None means the token was revoked
+            yield f"data: {json.dumps(current)}\n\n" if current != sent else ": ping\n\n"
+            sent = current
+            if time.monotonic() >= end:
+                return
+            await asyncio.sleep(STREAM_PAUSE)
+            current = await run_in_threadpool(_statuses, token)
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/orders/{order_id}")
