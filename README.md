@@ -34,6 +34,7 @@ Tested against the live server with MCP Inspector on 26 December 2026.
 
 - Explore restaurants, save favourites, manage the cart and place orders.
 - Chat with Genie in English or Hinglish.
+- Suggestions based on the time of day (IST) and your city's weather, from [Open-Meteo](https://open-meteo.com/).
 - Voice input and spoken replies use the browser's speech API (tried in Chrome). Voice only fills the text box; you press Send. The browser vendor may process the audio.
 - "Order my usual" repeats the order you place most often, after rechecking diet, allergies and opening status.
 - Order status changes are pushed into the chat with server-sent events (the server checks the database every 3 seconds).

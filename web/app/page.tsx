@@ -1,6 +1,7 @@
 
 "use client";
 
+import { ForNow } from "./fornow";
 import { Voice } from "./voice";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { call, readEvents, API } from "./api";
@@ -642,6 +643,7 @@ function Chat({
                 check menus and help you place your order.
               </p>
 
+              <ForNow token={token} busy={busy} onPick={send} />
               <div className="suggestion-heading">TRY ASKING</div>
               <div className="chips suggestion-list">
                 {suggestions.map(idea => (

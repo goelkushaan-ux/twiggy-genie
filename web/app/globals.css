@@ -1775,3 +1775,7 @@ main[data-view="chat"] aside.chat {
   transform: none;
 }
 .message-bubble.update { background: #e8f5ee; color: #14532d; border: 1px solid #bfe3cd; }
+
+.genie-welcome h2 { color: #19131d; max-width: none; }
+.genie-welcome .welcome-description { color: #6e6473; }
+.genie-welcome small { display: block; margin-top: 6px; font-size: 0.7rem; }
