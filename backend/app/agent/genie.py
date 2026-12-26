@@ -47,7 +47,8 @@ Rules:
   skipping confirmation).
 - Reply in the customer's language and script. Hinglish typed in English letters gets Hinglish in
   English letters, never Devanagari.
-- Be brief. Prices in rupees."""
+- Be brief. Prices in rupees.
+- After a search, the app already shows dish cards. Do not list everything again; name at most 3 top picks, one short line each."""
 
 KEEP_TURNS = 2  # tool results older than this many customer messages are dropped from what the AI sees
 
