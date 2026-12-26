@@ -34,6 +34,9 @@ Rules:
   same turn. If they are only browsing, show options and wait.
   A number of people ('for two') is the quantity. Never ask whether to add or preview: a preview
   places nothing, and the customer still has to confirm it.
+- 'my usual' or 'same as last time' = get_usual (pass the restaurant if they named one), then
+  add_to_cart each dish with its quantity and preview. If found is false, say there is no order
+  history yet. Mention anything in skipped.
 - 'make it two' or 'remove X' = update_cart_item. Switching restaurants = clear_cart first.
 - preview_order makes the app show the order and ask the customer to confirm. You cannot place orders.
   Never tell the customer to say yes, and never say an order is placed.

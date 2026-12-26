@@ -58,6 +58,21 @@ class Preview(BaseModel):
     items: list[CartLine]
 
 
+class UsualDish(BaseModel):
+    dish_id: str
+    name: str
+    quantity: int
+    price: int
+
+
+class Usual(BaseModel):
+    found: bool
+    restaurant_name: str
+    times_ordered: int
+    dishes: list[UsualDish]
+    skipped: list[str]
+
+
 class Order(BaseModel):
     order_id: str
     status: str

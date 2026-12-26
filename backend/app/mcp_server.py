@@ -14,7 +14,7 @@ from app.auth import user_for_token
 from app.db import engine
 from app.errors import ServiceError
 from app.models import User
-from app.services import cart as carts
+from app.services import cart as carts, usual
 from app.services import orders, search
 from app.services.policy import normalise_allergens
 
@@ -144,6 +144,12 @@ def list_orders() -> list[schemas.Order]:
         schemas.Order.model_validate(order)
         for order in orders.list_orders(s, u)
     ])
+
+@mcp.tool(description="The order this customer places most often ('my usual'), optionally from one "
+                      "restaurant. Returns only dishes that are safe and open now; adds nothing to the cart.")
+def get_usual(restaurant_name: str = "") -> schemas.Usual:
+    return run(lambda s, u: schemas.Usual.model_validate(usual.usual_order(s, u, restaurant_name)))
+
 
 class BearerAuth:
     """Every MCP request must carry 'Authorization: Bearer <token>'. The token picks the user."""

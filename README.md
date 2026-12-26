@@ -47,6 +47,7 @@ Tested against the live server with MCP Inspector on 26 December 2026.
 | `place_order` | Places the order; needs that `confirmation_id` |
 | `track_order`, `cancel_order` | Status; cancel before it is out for delivery |
 | `list_orders` | Extra: your own past orders |
+| `get_usual` | Extra: the order you place most often, rechecked against diet, allergies and opening status |
 | `update_cart_item`, `clear_cart` | Extra: change a quantity, empty the cart |
 
 ## Run locally
