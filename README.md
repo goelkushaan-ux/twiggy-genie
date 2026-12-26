@@ -28,6 +28,14 @@ Cursor (`mcp.json`):
 
 Claude.ai connectors expect OAuth, which this server does not implement.
 
+Tested against the live server with MCP Inspector on 26 December 2026.
+
+## Web app
+
+- Explore restaurants, save favourites, manage the cart and place orders.
+- Chat with Genie in English or Hinglish.
+- Voice input and spoken replies use the browser's speech API (tried in Chrome). Voice only fills the text box; you press Send. The browser vendor may process the audio.
+
 ## Tools
 
 | Tool | What it does |
@@ -38,6 +46,7 @@ Claude.ai connectors expect OAuth, which this server does not implement.
 | `preview_order` | Checks everything and returns a `confirmation_id` (10 minutes, one use) |
 | `place_order` | Places the order; needs that `confirmation_id` |
 | `track_order`, `cancel_order` | Status; cancel before it is out for delivery |
+| `list_orders` | Extra: your own past orders |
 | `update_cart_item`, `clear_cart` | Extra: change a quantity, empty the cart |
 
 ## Run locally
