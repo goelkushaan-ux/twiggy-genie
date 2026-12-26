@@ -1,6 +1,7 @@
 
 "use client";
 
+import { Voice } from "./voice";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { call, readEvents } from "./api";
 import { Orders, Profile } from "./panels";
@@ -376,14 +377,14 @@ function Chat({
         return current.map((step, i) =>
           i === actualIndex
             ? {
-                ...step,
-                status: event.ok ? "success" : "error",
-                detail: event.ok
-                  ? "Completed successfully"
-                  : typeof event.error === "string"
-                    ? event.error
-                    : JSON.stringify(event.error ?? "Something went wrong"),
-              }
+              ...step,
+              status: event.ok ? "success" : "error",
+              detail: event.ok
+                ? "Completed successfully"
+                : typeof event.error === "string"
+                  ? event.error
+                  : JSON.stringify(event.error ?? "Something went wrong"),
+            }
             : step
         );
       });
@@ -409,10 +410,10 @@ function Chat({
 
         return exists
           ? current.map(item =>
-              item.restaurant_id === restaurant.restaurant_id
-                ? restaurant
-                : item
-            )
+            item.restaurant_id === restaurant.restaurant_id
+              ? restaurant
+              : item
+          )
           : [...current, restaurant];
       });
       return;
@@ -660,9 +661,8 @@ function Chat({
                   </div>
 
                   <div
-                    className={`restaurant-open ${
-                      restaurant.is_open ? "open" : "closed"
-                    }`}
+                    className={`restaurant-open ${restaurant.is_open ? "open" : "closed"
+                      }`}
                   >
                     {restaurant.is_open ? "● Open" : "● Closed"}
                   </div>
@@ -837,6 +837,12 @@ function Chat({
             send(input);
           }}
         >
+          <Voice
+            text={input}
+            busy={busy}
+            onText={setInput}
+            reply={[...lines].reverse().find(l => l.who === "genie")?.text ?? ""}
+          />
           <input
             value={input}
             onChange={e => setInput(e.target.value)}

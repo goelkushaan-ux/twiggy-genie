@@ -296,7 +296,7 @@ nav h1 {
   width: 100%;
   border-radius: 13px;
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   padding: 12px;
   background: linear-gradient(135deg, #dff2e5, #a9d8ba);
 }
@@ -1727,4 +1727,50 @@ main[data-view="chat"] aside.chat {
   .genie-messages .restaurant-card {
     padding: 12px;
   }
+}
+
+.genie-composer button.voice {
+  width: auto !important;
+  height: 36px !important;
+  flex: none;
+  padding: 0 12px !important;
+  font-size: 0.85rem !important;
+  white-space: nowrap;
+  background: transparent !important;
+  color: #fff !important;
+  border: 1px solid #5a4a63 !important;
+}
+
+.genie-composer button.voice[aria-pressed="true"] {
+  background: #eaa746 !important;
+  color: #19131d !important;
+}
+
+.genie-composer input {
+  color: #19131d !important;
+  caret-color: #19131d;
+  background: #f8faf7 !important;
+}
+
+.genie-composer input::placeholder {
+  color: #6e6473 !important;
+}
+
+.genie-composer button:not(.voice) {
+  display: grid !important;
+  place-items: center;
+  width: 44px !important;
+  height: 44px !important;
+  flex: none;
+  padding: 0 !important;
+  margin: 0;
+  align-self: center;
+  line-height: 1 !important;
+  font-size: 1.3rem !important;
+}
+
+.genie-composer button:not(.voice) * {
+  position: static;
+  margin: 0;
+  transform: none;
 }
