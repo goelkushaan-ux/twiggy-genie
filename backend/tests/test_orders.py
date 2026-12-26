@@ -161,3 +161,11 @@ def test_cancelling_is_refused_once_the_rider_has_the_food(monkeypatch):
     assert client.get(f"/api/orders/{oid}", headers=h).json()["status"] == "DELIVERED"
     assert code(client.post(f"/api/orders/{oid}/cancel", headers=h)) == "NOT_CANCELLABLE"
 
+
+
+def test_closed_restaurant_menu_says_it_is_closed():
+    with Session(engine) as session:
+        closed = session.scalars(select(Restaurant).where(Restaurant.is_open == False)).first()  # noqa: E712
+    response = client.get(f"/api/restaurants/{closed.id}/menu", headers=auth(city=closed.city))
+    assert response.status_code == 409
+    assert code(response) == "RESTAURANT_CLOSED"

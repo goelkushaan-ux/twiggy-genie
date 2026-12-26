@@ -3,7 +3,7 @@ from math import asin, cos, radians, sin, sqrt
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
+from app.errors import ServiceError
 from app.models import Dish, Restaurant, User
 from app.services.policy import is_safe
 from app.services.availability import restaurant_is_open
@@ -158,7 +158,7 @@ def get_menu(
         return None
 
     if not restaurant_is_open(r):
-        return None
+        raise ServiceError("RESTAURANT_CLOSED", f"{r.name} is currently closed")
 
     dishes = session.scalars(
         select(Dish)
