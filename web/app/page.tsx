@@ -345,6 +345,8 @@ function Chat({
   }, []);
 
   function onEvent(event: any) {
+    // Once there is an order preview, the search cards have done their job.
+    if (event.type === "preview") setRestaurantResults([]);
     if (event.type === "session") {
       setSession(event.session_id);
       return;
@@ -672,7 +674,7 @@ function Chat({
             <div className="restaurant-results">
               <h3 className="results-heading">🍽️ Restaurants for you</h3>
 
-              {restaurantResults.map(restaurant => (
+              {restaurantResults.slice(0, 3).map(restaurant => (
                 <div
                   className="restaurant-card"
                   key={restaurant.restaurant_id}
@@ -696,7 +698,7 @@ function Chat({
                   </div>
 
                   {(restaurant.dishes ?? []).length > 0 ? (
-                    restaurant.dishes.map((dish: any) => (
+                    restaurant.dishes.slice(0, 5).map((dish: any) => (
                       <div className="dish-card" key={dish.dish_id}>
                         <div className="dish-info">
                           <div>
